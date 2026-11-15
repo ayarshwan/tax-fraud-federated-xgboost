@@ -1,0 +1,9 @@
+# Phase B3.6: CF-FSD fold-assignment sensitivity.
+# Seeds were declared BEFORE any B3.6 run or result: the original B1 fold seed plus the four
+# consecutive successors (same convention as the B3.5 training seeds). None may be added,
+# dropped or replaced after results are seen.
+fold_seeds: [20260819, 20260820, 20260821, 20260822, 20260823]
+training_seed: 20260819      # XGBoost seed, FIXED for every run
+n_folds: 5
+method: cf_fsd
+config: configs/b1_state5_standard.yaml   # frozen B1 config, read only

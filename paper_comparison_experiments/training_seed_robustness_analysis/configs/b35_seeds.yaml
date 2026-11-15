@@ -1,0 +1,9 @@
+# Phase B3.5: multi-seed training robustness. Seeds are pre-declared (see DESIGN_DECISIONS.md).
+# Only the XGBoost seed varies; CF-FSD audit-fold assignment stays at fold_seed.
+seeds: [20260819, 20260820, 20260821, 20260822, 20260823]
+fold_seed: 20260819
+methods: [direct, cf_fsd, local_central]
+configs:               # paths relative to fl/; the frozen phase configs are read, never edited
+  cf_fsd: configs/b1_state5_standard.yaml
+  direct: phase_b2_direct_fedxgb/configs/b2_direct_state5_standard.yaml
+  local_central: phase_b3_local_centralized_xgb/configs/b3_local_central_state5_standard.yaml

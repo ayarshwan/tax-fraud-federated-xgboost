@@ -1,0 +1,30 @@
+# Phase B3: five local and one centralized XGBoost reference on the STANDARD TaxSyn release.
+run_name: b3_local_central_state5_standard
+tables: ${TAXSYN_TABLES}
+release:
+  release_id: release_f5259db6d22eca02
+  tax_units: 100000
+  rows: 700000
+  states: [CA, FL, IL, NY, TX]
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+topology: state5
+seed: 20260819
+rounds: 160
+pos_scale: 1.0
+ipw_clip_quantile: 0.975
+xgb_params: {}
+contract:
+  rows: {train: 400000, validation: 100000, test: 200000}
+  feature_count: 141
+  feature_names_sha256: cffd200babd08f6f8621be49b82db0d1cd5675c0f42066af6fe4db8fd11d5ddc
+  train_keys_sha256: b9a27c5f90a474951f12dda563c0665878af0bb894fade7be56b5bc289b6762e
+  test_keys_sha256: 372d079ad12c03b748b9bfd54b8e8fb9136cfa97a7c148dae69df74e04438f92
+  audited_rows: 2360
+  audited_positives: 47
+  audited_by_client:
+    CA: {rows: 744, positives: 16}
+    FL: {rows: 432, positives: 6}
+    IL: {rows: 248, positives: 2}
+    NY: {rows: 395, positives: 11}
+    TX: {rows: 541, positives: 12}
+  clients: [CA, FL, IL, NY, TX]

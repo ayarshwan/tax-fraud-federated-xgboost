@@ -1,0 +1,419 @@
+{
+  "schema_version": "1.0",
+  "generator_version": "0.1.0",
+  "created_at": "2026-09-03T15:13:21.044589+00:00",
+  "run_name": "production_100k_v21",
+  "seed": 20260813,
+  "release_id": "release_f5259db6d22eca02",
+  "release_hash": "f5259db6d22eca02f4fdbb649df34a7a79b61671fb50876baf90ebbad2d0db2c",
+  "generation_config_hash": "1958a7b21a6531f44a694a9f26f6c98850acb62c927fad1a55396b8a1be9970e",
+  "tax_unit_count": 100000,
+  "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "states": [
+    "CA",
+    "FL",
+    "IL",
+    "NY",
+    "TX"
+  ],
+  "tax_engine": "taxcalc",
+  "tax_engine_authoritative": true,
+  "calibration_status": {
+    "2019": "mature",
+    "2020": "mature",
+    "2021": "mature",
+    "2022": "mature",
+    "2023": "projected",
+    "2024": "projected",
+    "2025": "projected"
+  },
+  "calibration_target_authority": "authoritative_with_documented_projection",
+  "authoritative_release": false,
+  "source_registry_sha256": "d08761406f8f7bc6d7320c06da875bfb10d4e7eb6e5b155b214a7f5da9d014ec",
+  "calibration_targets_sha256": "ff7b8a019a39163be022fa7bcb5d414c1473733199b3365902ca3686abd2dc07",
+  "source_ids": [
+    "irs_tax_gap_2022",
+    "irs_soi_state_2019",
+    "irs_soi_state_2020",
+    "irs_soi_state_2021",
+    "irs_soi_state_2022",
+    "census_acs_pums_2023_ca",
+    "census_acs_pums_2023_fl",
+    "census_acs_pums_2023_il",
+    "census_acs_pums_2023_ny",
+    "census_acs_pums_2023_tx"
+  ],
+  "packages": {
+    "taxsyn": "0.1.0",
+    "numpy": "2.5.2",
+    "pandas": "2.3.3",
+    "pyarrow": "25.0.1",
+    "duckdb": "1.5.5",
+    "scikit-learn": "1.9.0"
+  },
+  "python": "3.12.10",
+  "dataset_hashes": {
+    "tables/audits.parquet": "2a55844b7662121123fc7cabdf5079c07d95515bf580d91fa4b6b3c492904665",
+    "tables/benchmark_features.parquet": "b9ba91e2312e3b37e1d9d3fadf67272c3da1a2bc0cf76268243d3ad8d310aa63",
+    "tables/benchmark_labels.parquet": "48e058220d00e7cabf28cd62b86e8652be4d21e435b15cd7125bb2da7ec799a3",
+    "tables/calibration_diagnostics.parquet": "2441a3afb551db81b7179907219e4c23af29fd6e7a5a04199ea51a9f78c95769",
+    "tables/calibration_weights.parquet": "94bc297d941a4ef9349dcdf6022bb8d0748f32de45a2b47e5773d6129bdf5e1a",
+    "tables/economic_events.parquet": "6d4fbe0155c1875a921f3434f1c134afd17399526982a917f74dd0fec0158a69",
+    "tables/economic_truth.parquet": "d7cb1c7e7259761232dfc1abaa60c314de09cf579281746f2dffa6d2c0a2284d",
+    "tables/external_fidelity_cells.parquet": "99bf0e7ab7483123a1a175580ab8742d245c7bbbc3034fd8221cee3c4b87ca80",
+    "tables/external_fidelity_summary.parquet": "4ab78950d0b076516387eb83e35980aa9a574376d7a25428b00c951e03cd27d3",
+    "tables/flat_features.parquet": "a2070fa1fefd8ae86dc00e71859ce9a97ddd78963753ccd4b858ca311336516d",
+    "tables/information_documents.parquet": "6f13065ef2ef1dde4305f61f012b3abe76b0fd55b9746fda418f47ce2ac2316f",
+    "tables/labels.parquet": "1e188e7cd18e97f8776a4cd00bb48018d06aa75d2d69a76317cba4c3076023c6",
+    "tables/labels_latent.parquet": "fe372570be55772e14e003228887dcaf6a9eacfd35bb66732605e6373723d73a",
+    "tables/labels_observed.parquet": "3921cf3a181716a1e8f8f3c9d2cc31b614a0721afd033b0a336feda71dd85bfb",
+    "tables/payments.parquet": "968938b9c7f426f680ee59d851e6a0c5ce68e475f30dd40f9e6547ea798c3eeb",
+    "tables/person_years.parquet": "c8f1f55ab357145af8ad038478b33f2f4294bafe413a19e6b666f94ee514d522",
+    "tables/persons.parquet": "792aee6a169d09a246a49445af8b695029f1cc6bfc73cade9c455ff121315390",
+    "tables/returns_reported.parquet": "5a9e330955000b1fedc49e7e69a1ca4f2dd7945b78f63eb6da96d63b14972cd8",
+    "tables/returns_true.parquet": "4d9b6a26980ded42fc6886a94c044802e7bf300e036d95ff0fa1d0129d48b014",
+    "tables/tax_unit_years.parquet": "2f755409248f5614f017da47d6f30125f22c9e43f49aac8830a7ccb645351a4e",
+    "tables/tax_units.parquet": "7d0b510787cd0a3bc7d283a97126d9211c97452b0210be2c8232d4df467c8400"
+  },
+  "table_content_hashes": {
+    "audits": "2a55844b7662121123fc7cabdf5079c07d95515bf580d91fa4b6b3c492904665",
+    "benchmark_features": "b9ba91e2312e3b37e1d9d3fadf67272c3da1a2bc0cf76268243d3ad8d310aa63",
+    "benchmark_labels": "48e058220d00e7cabf28cd62b86e8652be4d21e435b15cd7125bb2da7ec799a3",
+    "calibration_diagnostics": "2441a3afb551db81b7179907219e4c23af29fd6e7a5a04199ea51a9f78c95769",
+    "calibration_weights": "94bc297d941a4ef9349dcdf6022bb8d0748f32de45a2b47e5773d6129bdf5e1a",
+    "economic_events": "6d4fbe0155c1875a921f3434f1c134afd17399526982a917f74dd0fec0158a69",
+    "economic_truth": "d7cb1c7e7259761232dfc1abaa60c314de09cf579281746f2dffa6d2c0a2284d",
+    "external_fidelity_cells": "99bf0e7ab7483123a1a175580ab8742d245c7bbbc3034fd8221cee3c4b87ca80",
+    "external_fidelity_summary": "4ab78950d0b076516387eb83e35980aa9a574376d7a25428b00c951e03cd27d3",
+    "flat_features": "a2070fa1fefd8ae86dc00e71859ce9a97ddd78963753ccd4b858ca311336516d",
+    "information_documents": "6f13065ef2ef1dde4305f61f012b3abe76b0fd55b9746fda418f47ce2ac2316f",
+    "labels": "1e188e7cd18e97f8776a4cd00bb48018d06aa75d2d69a76317cba4c3076023c6",
+    "labels_latent": "fe372570be55772e14e003228887dcaf6a9eacfd35bb66732605e6373723d73a",
+    "labels_observed": "3921cf3a181716a1e8f8f3c9d2cc31b614a0721afd033b0a336feda71dd85bfb",
+    "payments": "968938b9c7f426f680ee59d851e6a0c5ce68e475f30dd40f9e6547ea798c3eeb",
+    "person_years": "c8f1f55ab357145af8ad038478b33f2f4294bafe413a19e6b666f94ee514d522",
+    "persons": "792aee6a169d09a246a49445af8b695029f1cc6bfc73cade9c455ff121315390",
+    "returns_reported": "5a9e330955000b1fedc49e7e69a1ca4f2dd7945b78f63eb6da96d63b14972cd8",
+    "returns_true": "4d9b6a26980ded42fc6886a94c044802e7bf300e036d95ff0fa1d0129d48b014",
+    "tax_unit_years": "2f755409248f5614f017da47d6f30125f22c9e43f49aac8830a7ccb645351a4e",
+    "tax_units": "7d0b510787cd0a3bc7d283a97126d9211c97452b0210be2c8232d4df467c8400"
+  },
+  "validation": {
+    "passed": true,
+    "summary": {
+      "passed": 42,
+      "failed": 0,
+      "warnings": 0
+    },
+    "checks": [
+      {
+        "name": "required_tables",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "tax_units_unique",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "person_years_unique",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "tax_unit_years_unique",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "returns_true_unique",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "labels_unique",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "tax_unit_foreign_keys",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "complete_panel",
+        "status": "pass",
+        "observed": 700000,
+        "threshold": "700000",
+        "detail": ""
+      },
+      {
+        "name": "valid_age",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "panel_gap_semantics",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "married_return_has_active_spouse",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "unmarried_return_has_no_active_spouse",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "nonnegative_tax_fields",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "tax_accounting_identity",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "payment_accounting_identity",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "true_schedule_applicability",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "reported_schedule_applicability",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "forbidden_feature_leakage",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "yearly_ground_truth_complete",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "primary_calibration",
+        "status": "pass",
+        "observed": 0.0015716321024512965,
+        "threshold": "<=0.02",
+        "detail": ""
+      },
+      {
+        "name": "effective_sample_size_ratio",
+        "status": "pass",
+        "observed": 0.7517710298828957,
+        "threshold": ">=0.5",
+        "detail": ""
+      },
+      {
+        "name": "maximum_weight_share",
+        "status": "pass",
+        "observed": 9.074894842150367e-06,
+        "threshold": "<=0.001",
+        "detail": ""
+      },
+      {
+        "name": "business_transition_event_coherence",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": "expected=46123, actual=46123"
+      },
+      {
+        "name": "migration_transition_rate",
+        "status": "pass",
+        "observed": 0.0,
+        "threshold": "absolute error <=0.02",
+        "detail": "observed rate=0.018000"
+      },
+      {
+        "name": "wage_longitudinal_persistence",
+        "status": "pass",
+        "observed": 0.8633252981092393,
+        "threshold": "0.30<=lag1<1.0",
+        "detail": ""
+      },
+      {
+        "name": "intent_longitudinal_persistence",
+        "status": "pass",
+        "observed": 0.42953882504603064,
+        "threshold": "0.20<=lag1<=0.75",
+        "detail": ""
+      },
+      {
+        "name": "nondegenerate_intent_label",
+        "status": "pass",
+        "observed": 0.015885714285714284,
+        "threshold": "0<rate<0.2",
+        "detail": ""
+      },
+      {
+        "name": "nondegenerate_tax_gap",
+        "status": "pass",
+        "observed": 27146140.6,
+        "threshold": ">0",
+        "detail": ""
+      },
+      {
+        "name": "tax_gap_component_mix",
+        "status": "pass",
+        "observed": "{\"nonfiling\": 0.09, \"underreporting\": 0.7574, \"underpayment\": 0.1526}",
+        "threshold": "IRS-2022 shares within absolute tolerances 0.04/0.08/0.06; blocking at >=100000 units",
+        "detail": ""
+      },
+      {
+        "name": "observed_labels_hide_oracle_truth",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "unaudited_outcomes_are_censored",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "audit_selection_observable_only",
+        "status": "pass",
+        "observed": true,
+        "threshold": "true",
+        "detail": ""
+      },
+      {
+        "name": "other_income_not_residual_dump",
+        "status": "pass",
+        "observed": "negative=0.0144, projected_nonzero=0.2547",
+        "threshold": "signed loss share<=0.25 and projected_nonzero>=0.02 and one method",
+        "detail": ""
+      },
+      {
+        "name": "bounded_explicit_agi_components",
+        "status": "pass",
+        "observed": "hidden=0.0000, prevalence=0.1592, max_year_prevalence=0.2386, p99_ratio=1.0263",
+        "threshold": "hidden=0, overall/year prevalence<=0.25, p99 adjustment/base-income ratio<=2.0",
+        "detail": ""
+      },
+      {
+        "name": "mature_projected_boundary",
+        "status": "pass",
+        "observed": 0.14499,
+        "threshold": "share with >100% AGI change <=0.15; blocking at >=10000 units",
+        "detail": ""
+      },
+      {
+        "name": "required_longitudinal_events",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0 at >=10000 units",
+        "detail": ""
+      },
+      {
+        "name": "information_document_coverage",
+        "status": "pass",
+        "observed": 0,
+        "threshold": "0",
+        "detail": ""
+      },
+      {
+        "name": "external_return_count_fidelity",
+        "status": "pass",
+        "observed": 2.75919920461314e-05,
+        "threshold": "<=0.02 (blocking at >=10000 units)",
+        "detail": ""
+      },
+      {
+        "name": "external_core_amount_fidelity",
+        "status": "pass",
+        "observed": 0.014080657849115571,
+        "threshold": "<=0.05",
+        "detail": ""
+      },
+      {
+        "name": "external_secondary_amount_fidelity",
+        "status": "pass",
+        "observed": 0.04040954507818654,
+        "threshold": "<=0.05",
+        "detail": ""
+      },
+      {
+        "name": "external_income_tax_fidelity",
+        "status": "pass",
+        "observed": 0.01987709445227418,
+        "threshold": "<=0.06",
+        "detail": "One-point waiver above the 5% secondary gate for deterministic tax-policy/domain differences."
+      },
+      {
+        "name": "metadata_only_auc",
+        "status": "pass",
+        "observed": "not_applicable_constant_metadata",
+        "threshold": "<=0.55",
+        "detail": ""
+      }
+    ]
+  },
+  "limitations": [
+    "Tax-Calculator is a research microsimulation engine, not filing software.",
+    "Intent is simulated latent truth, not an observed legal finding.",
+    "2019-2022 use mature IRS SOI state targets; 2023-2025 are explicit projections.",
+    "California state-tax aggregates are registered for a future state-return layer but do not calibrate federal Form 1040 fields."
+  ]
+}

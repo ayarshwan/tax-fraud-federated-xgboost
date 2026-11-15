@@ -1,0 +1,171 @@
+{
+  "schema_version": "dataset-release.v1",
+  "release_id": "release_f5259db6d22eca02",
+  "states_covered": [
+    "CA",
+    "FL",
+    "IL",
+    "NY",
+    "TX"
+  ],
+  "year_range": {
+    "start": 2019,
+    "end": 2025
+  },
+  "tables": [
+    {
+      "name": "audits",
+      "row_count": 700000,
+      "column_count": 15,
+      "schema_version": "audits.v1",
+      "content_hash": "2a55844b7662121123fc7cabdf5079c07d95515bf580d91fa4b6b3c492904665"
+    },
+    {
+      "name": "benchmark_features",
+      "row_count": 44480,
+      "column_count": 65,
+      "schema_version": "benchmark_features.v1",
+      "content_hash": "b9ba91e2312e3b37e1d9d3fadf67272c3da1a2bc0cf76268243d3ad8d310aa63"
+    },
+    {
+      "name": "benchmark_labels",
+      "row_count": 44480,
+      "column_count": 26,
+      "schema_version": "benchmark_labels.v1",
+      "content_hash": "48e058220d00e7cabf28cd62b86e8652be4d21e435b15cd7125bb2da7ec799a3"
+    },
+    {
+      "name": "calibration_diagnostics",
+      "row_count": 308,
+      "column_count": 6,
+      "schema_version": "calibration_diagnostics.v1",
+      "content_hash": "2441a3afb551db81b7179907219e4c23af29fd6e7a5a04199ea51a9f78c95769"
+    },
+    {
+      "name": "calibration_weights",
+      "row_count": 700000,
+      "column_count": 10,
+      "schema_version": "calibration_weights.v1",
+      "content_hash": "94bc297d941a4ef9349dcdf6022bb8d0748f32de45a2b47e5773d6129bdf5e1a"
+    },
+    {
+      "name": "economic_events",
+      "row_count": 171032,
+      "column_count": 8,
+      "schema_version": "economic_events.v1",
+      "content_hash": "6d4fbe0155c1875a921f3434f1c134afd17399526982a917f74dd0fec0158a69"
+    },
+    {
+      "name": "economic_truth",
+      "row_count": 700000,
+      "column_count": 35,
+      "schema_version": "economic_truth.v1",
+      "content_hash": "d7cb1c7e7259761232dfc1abaa60c314de09cf579281746f2dffa6d2c0a2284d"
+    },
+    {
+      "name": "external_fidelity_cells",
+      "row_count": 1320,
+      "column_count": 8,
+      "schema_version": "external_fidelity_cells.v1",
+      "content_hash": "99bf0e7ab7483123a1a175580ab8742d245c7bbbc3034fd8221cee3c4b87ca80"
+    },
+    {
+      "name": "external_fidelity_summary",
+      "row_count": 11,
+      "column_count": 5,
+      "schema_version": "external_fidelity_summary.v1",
+      "content_hash": "4ab78950d0b076516387eb83e35980aa9a574376d7a25428b00c951e03cd27d3"
+    },
+    {
+      "name": "flat_features",
+      "row_count": 700000,
+      "column_count": 65,
+      "schema_version": "flat_features.v1",
+      "content_hash": "a2070fa1fefd8ae86dc00e71859ce9a97ddd78963753ccd4b858ca311336516d"
+    },
+    {
+      "name": "information_documents",
+      "row_count": 1694442,
+      "column_count": 10,
+      "schema_version": "information_documents.v1",
+      "content_hash": "6f13065ef2ef1dde4305f61f012b3abe76b0fd55b9746fda418f47ce2ac2316f"
+    },
+    {
+      "name": "labels",
+      "row_count": 700000,
+      "column_count": 25,
+      "schema_version": "labels.v1",
+      "content_hash": "1e188e7cd18e97f8776a4cd00bb48018d06aa75d2d69a76317cba4c3076023c6"
+    },
+    {
+      "name": "labels_latent",
+      "row_count": 700000,
+      "column_count": 18,
+      "schema_version": "labels_latent.v1",
+      "content_hash": "fe372570be55772e14e003228887dcaf6a9eacfd35bb66732605e6373723d73a"
+    },
+    {
+      "name": "labels_observed",
+      "row_count": 700000,
+      "column_count": 11,
+      "schema_version": "labels_observed.v1",
+      "content_hash": "3921cf3a181716a1e8f8f3c9d2cc31b614a0721afd033b0a336feda71dd85bfb"
+    },
+    {
+      "name": "payments",
+      "row_count": 700000,
+      "column_count": 7,
+      "schema_version": "payments.v1",
+      "content_hash": "968938b9c7f426f680ee59d851e6a0c5ce68e475f30dd40f9e6547ea798c3eeb"
+    },
+    {
+      "name": "person_years",
+      "row_count": 1492815,
+      "column_count": 13,
+      "schema_version": "person_years.v1",
+      "content_hash": "c8f1f55ab357145af8ad038478b33f2f4294bafe413a19e6b666f94ee514d522"
+    },
+    {
+      "name": "persons",
+      "row_count": 222229,
+      "column_count": 9,
+      "schema_version": "persons.v1",
+      "content_hash": "792aee6a169d09a246a49445af8b695029f1cc6bfc73cade9c455ff121315390"
+    },
+    {
+      "name": "returns_reported",
+      "row_count": 700000,
+      "column_count": 50,
+      "schema_version": "returns_reported.v1",
+      "content_hash": "5a9e330955000b1fedc49e7e69a1ca4f2dd7945b78f63eb6da96d63b14972cd8"
+    },
+    {
+      "name": "returns_true",
+      "row_count": 700000,
+      "column_count": 35,
+      "schema_version": "returns_true.v1",
+      "content_hash": "4d9b6a26980ded42fc6886a94c044802e7bf300e036d95ff0fa1d0129d48b014"
+    },
+    {
+      "name": "tax_unit_years",
+      "row_count": 700000,
+      "column_count": 11,
+      "schema_version": "tax_unit_years.v1",
+      "content_hash": "2f755409248f5614f017da47d6f30125f22c9e43f49aac8830a7ccb645351a4e"
+    },
+    {
+      "name": "tax_units",
+      "row_count": 100000,
+      "column_count": 10,
+      "schema_version": "tax_units.v1",
+      "content_hash": "7d0b510787cd0a3bc7d283a97126d9211c97452b0210be2c8232d4df467c8400"
+    }
+  ],
+  "generation_seed": 20260813,
+  "generation_config_hash": "1958a7b21a6531f44a694a9f26f6c98850acb62c927fad1a55396b8a1be9970e",
+  "release_hash": "f5259db6d22eca02f4fdbb649df34a7a79b61671fb50876baf90ebbad2d0db2c",
+  "validation_report_ref": "validation_report.json",
+  "data_classification": "synthetic_research",
+  "data_purpose": "research",
+  "generated_at": "2026-09-03T15:13:21.044589+00:00"
+}

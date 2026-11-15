@@ -1,0 +1,136 @@
+# Environment variables and local secret configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.env.local
+
+# Python bytecode, caches, coverage, and test artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+pytest_tmp*/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Private keys and private-key bundles (public certificates remain trackable)
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*_private.pem
+*private_key*.pem
+private-keys/
+private_keys/
+pki/private/
+**/supernode-auth/
+
+# Runtime secret, vault, and keystore storage
+.secrets/
+.vault/
+secret-store/
+secret_store/
+secrets-store/
+secrets_storage/
+vault-data/
+vault_data/
+**/keystore/*.json
+**/keystore/*.db
+
+# Raw taxpayer and sensitive source datasets
+data/raw/
+datasets/raw/
+raw_data/
+raw-datasets/
+raw_datasets/
+taxpayer_data/
+taxpayer-datasets/
+taxpayer_datasets/
+tax_returns/
+financial_records/
+
+# Generated models, checkpoints, and client-personal models
+checkpoints/
+checkpoint/
+models/generated/
+generated_models/
+personal_models/
+personal-models/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+
+# Differential-privacy accounting runtime state
+privacy_state/
+privacy-state/
+privacy_accounting_state/
+privacy-accounting-state/
+privacy_budget*.json
+privacy_accountant*.json
+rdp_accountant_state*.json
+
+# Local audit and application logs
+*.log
+!fl/results/verified_2026-08-23/*.log
+logs/
+audit_logs/
+audit-logs/
+local_audit/
+
+# Temporary, backup, build, and generated distribution files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+~$*
+tmp/
+temp/
+runtime/
+*.sqlite
+*.sqlite3
+*.db
+dist/
+build/
+*.egg-info/
+
+# IDE and operating-system metadata
+.idea/
+.vscode/
+*.code-workspace
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Generated archives and ciphertext/checkpoint artifacts
+*.zip
+*.enc
+
+# Research data and generated experiment artifacts
+*.parquet
+*.joblib
+runs/
+outputs/
+phase_*_work/
+phase_*_dl/
+kaggle_out/
+kaggle_deploy_run*/
+
+# Generated Python package metadata
+*.egg-info/

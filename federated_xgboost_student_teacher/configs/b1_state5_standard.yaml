@@ -1,0 +1,27 @@
+# Phase B1: CF-FSD on the STANDARD TaxSyn release (the release the historical CF-FSD work used).
+# The release is selected here, not in code. Set TAXSYN_TABLES to
+#   <tax-fraud-synthetic>/taxsyn_release_v21/shard=000/tables
+run_name: cf_fsd_state5_standard
+tables: ${TAXSYN_TABLES}
+release:
+  release_id: release_f5259db6d22eca02
+  tax_units: 100000
+  rows: 700000
+  states: [CA, FL, IL, NY, TX]
+  years: [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+topology: state5
+seed: 20260819
+folds: 5
+teacher:
+  rounds: 160
+  pos_scale: 1.0
+  ipw_clip_quantile: 0.975
+student:
+  rounds: 160
+pseudo:
+  alpha: 0.05
+  clip_q: 0.975
+  normalize: false
+runtime:
+  job_timeout: 900
+  tls: null

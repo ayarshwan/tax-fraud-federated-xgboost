@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taxsyn-fl"
+version = "0.2.0"
+description = "Federated selective-label learning on the TaxSyn V2 longitudinal tax panel"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+authors = [{name = "TaxSyn project"}]
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "pyarrow>=21.0",
+  "scikit-learn>=1.6",
+  "xgboost>=3.0",
+  "lightgbm>=4.5",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8", "psutil>=5.9"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

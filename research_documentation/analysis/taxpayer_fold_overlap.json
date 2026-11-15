@@ -1,0 +1,128 @@
+{
+  "frozen_b1_run1": {
+    "audited_rows": 2360,
+    "unique_taxpayers": 2348,
+    "taxpayers_1_row": 2336,
+    "taxpayers_gt1_rows": 12,
+    "rows_per_taxpayer_distribution": {
+      "1": 2336,
+      "2": 12
+    },
+    "max_rows_per_taxpayer": 2,
+    "rows_belonging_to_multi_row_taxpayers": 24,
+    "taxpayers_spanning_multiple_folds": 10,
+    "affected_audited_rows": 20,
+    "affected_pct_of_audited_rows": 0.8475,
+    "folds_spanned_distribution": {
+      "2": 10
+    },
+    "multi_row_taxpayers_all_in_one_fold": 2,
+    "taxpayers_with_rows_in_more_than_one_client": 0,
+    "taxpayers_with_gt1_positive_rows": 0
+  },
+  "b36_fold_seed_20260819": {
+    "audited_rows": 2360,
+    "unique_taxpayers": 2348,
+    "taxpayers_1_row": 2336,
+    "taxpayers_gt1_rows": 12,
+    "rows_per_taxpayer_distribution": {
+      "1": 2336,
+      "2": 12
+    },
+    "max_rows_per_taxpayer": 2,
+    "rows_belonging_to_multi_row_taxpayers": 24,
+    "taxpayers_spanning_multiple_folds": 10,
+    "affected_audited_rows": 20,
+    "affected_pct_of_audited_rows": 0.8475,
+    "folds_spanned_distribution": {
+      "2": 10
+    },
+    "multi_row_taxpayers_all_in_one_fold": 2,
+    "taxpayers_with_rows_in_more_than_one_client": 0,
+    "taxpayers_with_gt1_positive_rows": 0
+  },
+  "b36_fold_seed_20260820": {
+    "audited_rows": 2360,
+    "unique_taxpayers": 2348,
+    "taxpayers_1_row": 2336,
+    "taxpayers_gt1_rows": 12,
+    "rows_per_taxpayer_distribution": {
+      "1": 2336,
+      "2": 12
+    },
+    "max_rows_per_taxpayer": 2,
+    "rows_belonging_to_multi_row_taxpayers": 24,
+    "taxpayers_spanning_multiple_folds": 8,
+    "affected_audited_rows": 16,
+    "affected_pct_of_audited_rows": 0.678,
+    "folds_spanned_distribution": {
+      "2": 8
+    },
+    "multi_row_taxpayers_all_in_one_fold": 4,
+    "taxpayers_with_rows_in_more_than_one_client": 0,
+    "taxpayers_with_gt1_positive_rows": 0
+  },
+  "b36_fold_seed_20260821": {
+    "audited_rows": 2360,
+    "unique_taxpayers": 2348,
+    "taxpayers_1_row": 2336,
+    "taxpayers_gt1_rows": 12,
+    "rows_per_taxpayer_distribution": {
+      "1": 2336,
+      "2": 12
+    },
+    "max_rows_per_taxpayer": 2,
+    "rows_belonging_to_multi_row_taxpayers": 24,
+    "taxpayers_spanning_multiple_folds": 8,
+    "affected_audited_rows": 16,
+    "affected_pct_of_audited_rows": 0.678,
+    "folds_spanned_distribution": {
+      "2": 8
+    },
+    "multi_row_taxpayers_all_in_one_fold": 4,
+    "taxpayers_with_rows_in_more_than_one_client": 0,
+    "taxpayers_with_gt1_positive_rows": 0
+  },
+  "b36_fold_seed_20260822": {
+    "audited_rows": 2360,
+    "unique_taxpayers": 2348,
+    "taxpayers_1_row": 2336,
+    "taxpayers_gt1_rows": 12,
+    "rows_per_taxpayer_distribution": {
+      "1": 2336,
+      "2": 12
+    },
+    "max_rows_per_taxpayer": 2,
+    "rows_belonging_to_multi_row_taxpayers": 24,
+    "taxpayers_spanning_multiple_folds": 11,
+    "affected_audited_rows": 22,
+    "affected_pct_of_audited_rows": 0.9322,
+    "folds_spanned_distribution": {
+      "2": 11
+    },
+    "multi_row_taxpayers_all_in_one_fold": 1,
+    "taxpayers_with_rows_in_more_than_one_client": 0,
+    "taxpayers_with_gt1_positive_rows": 0
+  },
+  "b36_fold_seed_20260823": {
+    "audited_rows": 2360,
+    "unique_taxpayers": 2348,
+    "taxpayers_1_row": 2336,
+    "taxpayers_gt1_rows": 12,
+    "rows_per_taxpayer_distribution": {
+      "1": 2336,
+      "2": 12
+    },
+    "max_rows_per_taxpayer": 2,
+    "rows_belonging_to_multi_row_taxpayers": 24,
+    "taxpayers_spanning_multiple_folds": 8,
+    "affected_audited_rows": 16,
+    "affected_pct_of_audited_rows": 0.678,
+    "folds_spanned_distribution": {
+      "2": 8
+    },
+    "multi_row_taxpayers_all_in_one_fold": 4,
+    "taxpayers_with_rows_in_more_than_one_client": 0,
+    "taxpayers_with_gt1_positive_rows": 0
+  }
+}

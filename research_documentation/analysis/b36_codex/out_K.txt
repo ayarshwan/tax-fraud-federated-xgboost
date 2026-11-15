@@ -1,0 +1,4331 @@
+OpenAI Codex v0.163.0
+--------
+workdir: D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework
+model: gpt-5.6-sol
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a16ad3-b463-71b0-9e7f-2103fef3dae3
+--------
+user
+TASK K (B3.6) - Kaggle tooling. NEW FILES ONLY in fl/phase_b36_fold_sensitivity/kaggle/: run_phase_b36.py, build_packages_b36.py, make_kernel_b36.py, plus fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py. Modify NO existing file. No commit/push. I run tests myself (PYTHONPATH="src;phase_b2_direct_fedxgb;phase_b3_local_centralized_xgb;phase_b35_multiseed_xgb;phase_b36_fold_sensitivity" from fl/, ../../.venv-b1/Scripts/python.exe -m pytest -q phase_b36_fold_sensitivity/tests).
+Adapt, do not rewrite from scratch, the B3.5 versions in fl/phase_b35_multiseed_xgb/kaggle/ (read them fully, plus tests/test_kaggle_b35.py). Differences:
+ - names: B3.6; kernel id <user>/foldseed-phase-b36-run; code dataset <user>/tax-fraud-foldseed-phase-b36-code (data dataset stays tax-fraud-v21-phase-b1-data); output dir b36_<tag>.
+ - package CODE_ITEMS additionally include "phase_b36_fold_sensitivity" (keep phase_b35_multiseed_xgb); local output dir exclusion prefixes include "b36_"; keep delegating to the frozen B3 builder chain exactly as B3.5 does.
+ - stages env,tests,data,contract,smoke,folds. Stage tests runs pytest -q phase_b36_fold_sensitivity/tests (PYTHONPATH includes the b36 dir too). Stage folds iterates FOLD_SEEDS (pre-declared (20260819,20260820,20260821,20260822,20260823), ordered subset validated) running: python phase_b36_fold_sensitivity/run_fold_seed.py --fold-seed S --out <out>/fold_seed_S --tables ... --b36-config phase_b36_fold_sensitivity/configs/b36_fold_seeds.yaml (run_fold_seed writes the run directly in that dir); copy environment.json/code_identity.json into each fold_seed_S dir; write folds_status.json after each attempt; failures are recorded and later seeds still run. Keep the same gating/timeouts/status/summary logic; rename SEEDS->FOLD_SEEDS consistently; make_kernel_b36.py --seeds means fold seeds and substitutes RUN_TAG, STAGES, FOLD_SEEDS in the runner source.
+ - the frozen-runner discovery (locate_b3_runner -> b2 -> b1) stays unchanged since the B3.6 code dataset contains the frozen B1/B2/B3 code.
+Tests: port the B3.5 kaggle tests (orchestration gating, stage ordering, seed subset validation, package build excludes outputs, kernel rendering) to B3.6 names. Report summary, files, deviations.
+
+codex
+I’ll adapt the B3.5 Kaggle tooling and tests line-for-line where practical, preserving the frozen builder/runner chain and changing only the B3.6-specific orchestration. I’ll first inspect all four B3.5 source/test files plus repository instructions, then create only the requested new files.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$files = @('"'AGENTS.md','fl/AGENTS.md','fl/phase_b35_multiseed_xgb/kaggle/run_phase_b35.py','fl/phase_b35_multiseed_xgb/kaggle/build_packages_b35.py','fl/phase_b35_multiseed_xgb/kaggle/make_kernel_b35.py','fl/phase_b35_multiseed_xgb/tests/test_kaggle_b35.py'); foreach ("'$f in $files) { if (Test-Path -LiteralPath $f) { Write-Output "===== $f ====="; Get-Content -LiteralPath $f -Raw } else { Write-Output "===== MISSING $f =====" } }' in D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework
+ succeeded in 605ms:
+===== MISSING AGENTS.md =====
+===== MISSING fl/AGENTS.md =====
+===== fl/phase_b35_multiseed_xgb/kaggle/run_phase_b35.py =====
+#!/usr/bin/env python3
+"""Run the Phase B3.5 multi-seed experiment on Kaggle."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import shutil
+import sys
+import time
+import zipfile
+from pathlib import Path
+from typing import Callable
+
+
+RUN_TAG = "default"
+STAGES = ["env", "tests", "data", "contract", "smoke", "seeds"]
+SEEDS = [20260819, 20260820, 20260821, 20260822, 20260823]
+
+XGBOOST_PIN = "xgboost==3.1.2"
+PREDECLARED_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
+KAGGLE_INPUT_DIR = Path(os.environ.get("KAGGLE_INPUT_DIR", "/kaggle/input"))
+KAGGLE_WORKING_DIR = Path(os.environ.get("KAGGLE_WORKING_DIR", "/kaggle/working"))
+VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "seeds")
+MANDATORY_STAGES = set(VALID_STAGES)
+GATE_STAGES = {"env", "tests", "data", "contract", "smoke"}
+STAGE_TIMEOUTS = {
+    "env": 900,
+    "tests": 1200,
+    "data": 900,
+    "contract": 1800,
+    "smoke": 600,
+    "seeds": 10800 * len(PREDECLARED_SEEDS),
+}
+SEED_TIMEOUT = 10800
+
+
+def _safe_extract_archives(input_dir: Path, extract_dir: Path) -> None:
+    """Extract mounted zip datasets with the frozen runners' traversal guard."""
+    for archive in sorted(input_dir.glob("**/*.zip")):
+        target = extract_dir / archive.stem
+        target_root = target.resolve()
+        with zipfile.ZipFile(archive) as zipped:
+            for member in zipped.infolist():
+                destination = (target / member.filename).resolve()
+                try:
+                    destination.relative_to(target_root)
+                except ValueError as exc:
+                    raise RuntimeError(
+                        f"zip member escapes extraction directory: {member.filename}"
+                    ) from exc
+            target.mkdir(parents=True, exist_ok=True)
+            zipped.extractall(target)
+
+
+def locate_b3_runner(input_dir: Path, *, extract_dir: Path | None = None) -> Path:
+    """Locate the frozen Phase B3 runner, extracting zip datasets if needed."""
+    extract_dir = extract_dir or KAGGLE_WORKING_DIR / "_unzipped"
+    matches = sorted(
+        input_dir.glob("**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py")
+    )
+    if not matches:
+        _safe_extract_archives(input_dir, extract_dir)
+        matches = sorted(
+            extract_dir.glob(
+                "**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py"
+            )
+        )
+    if len(matches) != 1:
+        raise RuntimeError(f"expected one frozen run_phase_b3.py, found {len(matches)}")
+    return matches[0]
+
+
+def load_b3_runner(path: Path):
+    spec = importlib.util.spec_from_file_location("_frozen_phase_b3_runner", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load frozen B3 runner: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    if module.XGBOOST_PIN != XGBOOST_PIN:
+        raise RuntimeError(
+            f"B3.5 XGBoost pin {XGBOOST_PIN!r} differs from frozen B3 "
+            f"{module.XGBOOST_PIN!r}"
+        )
+    return module
+
+
+def _python_env(ctx: dict) -> dict[str, str]:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(
+        [
+            str(ctx["code"] / "src"),
+            str(ctx["code"] / "phase_b2_direct_fedxgb"),
+            str(ctx["code"] / "phase_b3_local_centralized_xgb"),
+            str(ctx["code"] / "phase_b35_multiseed_xgb"),
+        ]
+    )
+    env["TAXSYN_TABLES"] = str(
+        ctx["data"] / "taxsyn_release_v21" / "shard=000" / "tables"
+    )
+    return env
+
+
+def _pytest_summary(output: str) -> str:
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    return next(
+        (line for line in reversed(lines) if "passed" in line or "failed" in line),
+        "no pytest summary",
+    )
+
+
+def _stage_env(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
+    return ctx["rb3"]._stage_env(ctx, log, timeout)
+
+
+def _stage_tests(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
+    result = ctx["rb1"]._run_logged(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "phase_b35_multiseed_xgb/tests",
+        ],
+        log,
+        cwd=ctx["code"],
+        env=_python_env(ctx),
+        timeout=timeout,
+    )
+    return result.returncode == 0, _pytest_summary(result.stdout)
+
+
+def _stage_data(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
+    return ctx["rb3"]._stage_data(ctx, log, timeout)
+
+
+def _stage_contract(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
+    result = ctx["rb1"]._run_logged(
+        [
+            sys.executable,
+            "phase_b2_direct_fedxgb/kaggle/preflight_contract.py",
+            "--config",
+            "phase_b2_direct_fedxgb/configs/b2_direct_state5_standard.yaml",
+            "--out",
+            str(ctx["out"] / "contract_check.json"),
+        ],
+        log,
+        cwd=ctx["code"],
+        env=_python_env(ctx),
+        timeout=timeout,
+    )
+    return result.returncode == 0, f"preflight exited {result.returncode}"
+
+
+def _stage_smoke(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
+    result = ctx["rb1"]._run_logged(
+        [
+            sys.executable,
+            "kaggle_run/federated_checks.py",
+            "smoke",
+            "--out",
+            str(ctx["out"] / "smoke"),
+        ],
+        log,
+        cwd=ctx["code"],
+        env=_python_env(ctx),
+        timeout=timeout,
+    )
+    return result.returncode == 0, f"smoke exited {result.returncode}"
+
+
+def _copy_seed_identity(ctx: dict, seed_dir: Path) -> None:
+    seed_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("environment.json", "code_identity.json"):
+        shutil.copy2(ctx["out"] / name, seed_dir / name)
+
+
+def _stage_seeds(ctx: dict, log: Path, _timeout: int) -> tuple[bool, str]:
+    """Run every selected seed and persist progress after each attempt."""
+    statuses: list[dict] = []
+    log.parent.mkdir(parents=True, exist_ok=True)
+    json_write = ctx.get("json_write") or ctx["rb1"]._json_write
+    tables = _python_env(ctx)["TAXSYN_TABLES"]
+    for seed in ctx.get("seeds", SEEDS):
+        started = time.monotonic()
+        seed_dir = ctx["out"] / f"seed_{seed}"
+        seed_log = ctx["out"] / "logs" / f"seed_{seed}.log"
+        returncode = None
+        detail = ""
+        try:
+            result = ctx["rb1"]._run_logged(
+                [
+                    sys.executable,
+                    "phase_b35_multiseed_xgb/run_seed.py",
+                    "--seed",
+                    str(seed),
+                    "--out",
+                    str(seed_dir),
+                    "--tables",
+                    tables,
+                    "--b35-config",
+                    "phase_b35_multiseed_xgb/configs/b35_seeds.yaml",
+                ],
+                seed_log,
+                cwd=ctx["code"],
+                env=_python_env(ctx),
+                timeout=SEED_TIMEOUT,
+            )
+            returncode = result.returncode
+            status = "PASS" if returncode == 0 else "FAIL"
+            detail = f"run_seed exited {returncode}"
+        except Exception as exc:  # noqa: BLE001 - later seeds must still run
+            status = "FAIL"
+            detail = f"{type(exc).__name__}: {exc}"
+        try:
+            _copy_seed_identity(ctx, seed_dir)
+        except Exception as exc:  # noqa: BLE001 - record copy failure and continue
+            status = "FAIL"
+            detail += f"; identity copy failed: {type(exc).__name__}: {exc}"
+        statuses.append(
+            {
+                "seed": seed,
+                "status": status,
+                "seconds": round(time.monotonic() - started, 3),
+                "returncode": returncode,
+            }
+        )
+        json_write(ctx["out"] / "seeds_status.json", statuses)
+    passed = bool(statuses) and all(item["status"] == "PASS" for item in statuses)
+    detail = "; ".join(
+        f"{item['seed']}={item['status']} (rc={item['returncode']})"
+        for item in statuses
+    )
+    log.write_text(detail + "\n", encoding="utf-8")
+    return passed, detail
+
+
+STAGE_RUNNERS: dict[str, Callable[[dict, Path, int], tuple[bool, str]]] = {
+    "env": _stage_env,
+    "tests": _stage_tests,
+    "data": _stage_data,
+    "contract": _stage_contract,
+    "smoke": _stage_smoke,
+    "seeds": _stage_seeds,
+}
+
+
+def orchestrate(
+    stages: list[str],
+    out: Path,
+    context: dict,
+    runner: Callable[[str, dict, Path, int], tuple[bool, str]] | None = None,
+) -> tuple[list[dict], int]:
+    """Run ordered stages, persisting every pass/fail/skip decision."""
+    out.mkdir(parents=True, exist_ok=True)
+    logs = out / "logs"
+    logs.mkdir(exist_ok=True)
+    records: list[dict] = []
+    gated = False
+    runner = runner or (
+        lambda name, ctx, stage_log, timeout: STAGE_RUNNERS[name](
+            ctx, stage_log, timeout
+        )
+    )
+    json_write = context.get("json_write") or context.get("rb1")._json_write
+    for stage in stages:
+        started = time.monotonic()
+        if gated:
+            record = {
+                "stage": stage,
+                "status": "SKIPPED",
+                "seconds": 0.0,
+                "detail": "blocked by an earlier gate failure",
+            }
+        else:
+            try:
+                passed, detail = runner(
+                    stage, context, logs / f"{stage}.log", STAGE_TIMEOUTS[stage]
+                )
+                status = "PASS" if passed else "FAIL"
+            except Exception as exc:  # noqa: BLE001 - stage errors must be persisted
+                status, detail = "FAIL", f"{type(exc).__name__}: {exc}"
+            record = {
+                "stage": stage,
+                "status": status,
+                "seconds": round(time.monotonic() - started, 3),
+                "detail": detail,
+            }
+            if status == "FAIL" and stage in GATE_STAGES:
+                gated = True
+        records.append(record)
+        json_write(out / "stage_status.json", records)
+    failed = [
+        item["stage"]
+        for item in records
+        if item["status"] == "FAIL" and item["stage"] in MANDATORY_STAGES
+    ]
+    summary = {
+        "run_tag": RUN_TAG,
+        "status": "FAIL" if failed else "PASS",
+        "failed_mandatory": failed,
+        "stages": records,
+    }
+    json_write(out / "SUMMARY.json", summary)
+    print(json.dumps(summary, indent=2))
+    return records, int(bool(failed))
+
+
+def _ordered_stages(stages: list[str]) -> bool:
+    return stages == [stage for stage in VALID_STAGES if stage in stages]
+
+
+def _valid_seeds(seeds: list[int]) -> bool:
+    return (
+        bool(seeds)
+        and len(seeds) == len(set(seeds))
+        and seeds == [seed for seed in PREDECLARED_SEEDS if seed in seeds]
+    )
+
+
+def main() -> int:
+    unknown = [stage for stage in STAGES if stage not in VALID_STAGES]
+    if unknown or not STAGES or not _ordered_stages(STAGES) or "seeds" not in STAGES:
+        raise SystemExit(
+            f"configured stages must be an ordered subset of {VALID_STAGES} "
+            f"and include seeds: {STAGES}"
+        )
+    if not _valid_seeds(SEEDS):
+        raise SystemExit(
+            f"configured seeds must be an ordered, non-empty subset of "
+            f"{PREDECLARED_SEEDS}: {SEEDS}"
+        )
+    out = KAGGLE_WORKING_DIR / f"b35_{RUN_TAG}"
+    rb1 = None
+    try:
+        b3_path = locate_b3_runner(
+            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
+        )
+        rb3 = load_b3_runner(b3_path)
+        b2_path = rb3.locate_b2_runner(
+            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
+        )
+        rb2 = rb3.load_b2_runner(b2_path)
+        b1_path = rb2.locate_b1_runner(
+            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
+        )
+        rb1 = rb2.load_b1_runner(b1_path)
+        source_code, data_root = rb1.discover_inputs(
+            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
+        )
+        code = KAGGLE_WORKING_DIR / "code"
+        rb2._safe_replace_code(source_code, code, KAGGLE_WORKING_DIR)
+        identity_passed, identity_detail = rb2.verify_code_identity(
+            code, out / "code_identity.json"
+        )
+        if not identity_passed:
+            raise RuntimeError("code identity failed: " + identity_detail)
+        context = {
+            "out": out,
+            "code": code,
+            "data": data_root,
+            "rb1": rb1,
+            "rb2": rb2,
+            "rb3": rb3,
+            "seeds": SEEDS,
+            "identity_verified": True,
+        }
+        return orchestrate(STAGES, out, context)[1]
+    except Exception as exc:  # startup failures still receive compatible status files
+        out.mkdir(parents=True, exist_ok=True)
+        detail = f"{type(exc).__name__}: {exc}"
+        records = [
+            {
+                "stage": stage,
+                "status": "FAIL" if index == 0 else "SKIPPED",
+                "seconds": 0.0,
+                "detail": detail if index == 0 else "startup failed",
+            }
+            for index, stage in enumerate(STAGES)
+        ]
+        write = rb1._json_write if rb1 is not None else _fallback_json_write
+        write(out / "stage_status.json", records)
+        summary = {
+            "run_tag": RUN_TAG,
+            "status": "FAIL",
+            "failed_mandatory": [STAGES[0]],
+            "stages": records,
+        }
+        write(out / "SUMMARY.json", summary)
+        print(json.dumps(summary, indent=2))
+        return 1
+
+
+def _fallback_json_write(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(path.suffix + ".tmp")
+    temporary.write_text(json.dumps(value, indent=2, sort_keys=True), encoding="utf-8")
+    temporary.replace(path)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+===== fl/phase_b35_multiseed_xgb/kaggle/build_packages_b35.py =====
+#!/usr/bin/env python3
+"""Build the private, code-only Kaggle dataset for Phase B3.5."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import shutil
+from datetime import datetime, timezone
+from pathlib import Path
+
+
+CODE_ITEMS = (
+    "src",
+    "scripts",
+    "configs",
+    "tests",
+    "tools",
+    "kaggle_run",
+    "phase_b2_direct_fedxgb",
+    "phase_b3_local_centralized_xgb",
+    "phase_b35_multiseed_xgb",
+    "pyproject.toml",
+)
+EXCLUDED_DIRS = {
+    "__pycache__",
+    ".pytest_cache",
+    "results",
+    "docs",
+    "upstream",
+    "provenance",
+    "output",
+    "outputs",
+    "dist",
+    "build",
+}
+GENERATED_FILES = {"CODE_SHA256.txt", "CODE_IDENTITY.json", "dataset-metadata.json"}
+
+
+def _load_b3_builder(fl_dir: Path):
+    path = (
+        fl_dir
+        / "phase_b3_local_centralized_xgb"
+        / "kaggle"
+        / "build_packages_b3.py"
+    )
+    if not path.is_file():
+        raise FileNotFoundError(f"frozen B3 package builder not found: {path}")
+    spec = importlib.util.spec_from_file_location("_phase_b3_build_packages", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load frozen B3 package builder: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _is_local_output_dir(name: str) -> bool:
+    lowered = name.lower()
+    return lowered in EXCLUDED_DIRS or lowered.startswith(
+        ("b1_", "b2_", "b3_", "b35_", "run_")
+    )
+
+
+def _excluded(relative: Path, b1, *, is_dir: bool) -> bool:
+    directory_parts = relative.parts if is_dir else relative.parts[:-1]
+    return b1._excluded(relative) or any(
+        _is_local_output_dir(part) for part in directory_parts
+    )
+
+
+def _candidate_paths(fl_dir: Path) -> list[Path]:
+    found: list[Path] = []
+    for item in CODE_ITEMS:
+        source = fl_dir / item
+        if not source.exists():
+            continue
+        found.append(source)
+        if source.is_dir():
+            found.extend(source.rglob("*"))
+    return found
+
+
+def _copy_tree(
+    source: Path, target: Path, fl_dir: Path, output_root: Path, b1, b2
+) -> None:
+    for path in source.rglob("*"):
+        if b2._inside(path, output_root):
+            continue
+        relative_to_fl = path.relative_to(fl_dir)
+        if _excluded(relative_to_fl, b1, is_dir=path.is_dir()):
+            continue
+        destination = target / path.relative_to(source)
+        if path.is_dir():
+            destination.mkdir(parents=True, exist_ok=True)
+        elif path.is_file():
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, destination)
+
+
+def build_package(fl_dir: Path, out: Path, user: str) -> Path:
+    fl_dir = fl_dir.resolve()
+    output_root = out.resolve()
+    if output_root == fl_dir:
+        raise ValueError("--out must not be the source fl directory")
+    if not (fl_dir / "pyproject.toml").is_file():
+        raise FileNotFoundError(f"missing package input: {fl_dir / 'pyproject.toml'}")
+    b3 = _load_b3_builder(fl_dir)
+    b2 = b3._load_b2_builder(fl_dir)
+    b1 = b2._load_b1_builder(fl_dir)
+    candidates = [
+        path for path in _candidate_paths(fl_dir) if not b2._inside(path, output_root)
+    ]
+    secret_paths = [
+        path for path in candidates if b1._secret_looking(path.relative_to(fl_dir))
+    ]
+    b1._scan_secrets(secret_paths)
+    git_commit = b2._git_value(fl_dir, "rev-parse", "HEAD")
+    git_branch = b2._git_value(fl_dir, "rev-parse", "--abbrev-ref", "HEAD")
+    git_dirty = b2._git_dirty(fl_dir)
+
+    code_out = output_root / "code"
+    if code_out.exists():
+        raise FileExistsError(f"output code directory already exists: {code_out}")
+    code_out.mkdir(parents=True)
+    for item in CODE_ITEMS:
+        source = fl_dir / item
+        if not source.exists():
+            continue
+        target = code_out / item
+        if source.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            _copy_tree(source, target, fl_dir, output_root, b1, b2)
+        else:
+            shutil.copy2(source, target)
+
+    entries = b2._manifest_entries(code_out)
+    manifest_text = "".join(f"{digest} *./{name}\n" for name, digest in entries)
+    checksum_path = code_out / "CODE_SHA256.txt"
+    checksum_path.write_text(manifest_text, encoding="utf-8", newline="\n")
+    checksum_digest = hashlib.sha256(checksum_path.read_bytes()).hexdigest()
+    identity = {
+        "built_utc": datetime.now(timezone.utc).isoformat(),
+        "git_commit": git_commit,
+        "git_branch": git_branch,
+        "git_dirty": git_dirty,
+        "file_count": len(entries),
+        "code_sha256_digest": checksum_digest,
+    }
+    (code_out / "CODE_IDENTITY.json").write_text(
+        json.dumps(identity, indent=2), encoding="utf-8"
+    )
+    metadata = {
+        "title": "tax-fraud-multiseed-phase-b35-code",
+        "id": f"{user}/tax-fraud-multiseed-phase-b35-code",
+        "licenses": [{"name": "other"}],
+        "isPrivate": True,
+    }
+    (code_out / "dataset-metadata.json").write_text(
+        json.dumps(metadata, indent=2), encoding="utf-8"
+    )
+    byte_size = sum(path.stat().st_size for path in code_out.rglob("*") if path.is_file())
+    print(f"files: {len(entries)}")
+    print(f"bytes: {byte_size}")
+    return code_out
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fl-dir", default="fl", type=Path)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--user", required=True)
+    args = parser.parse_args(argv)
+    build_package(args.fl_dir, args.out, args.user)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+===== fl/phase_b35_multiseed_xgb/kaggle/make_kernel_b35.py =====
+#!/usr/bin/env python3
+"""Render the private Kaggle kernel for the Phase B3.5 multi-seed run."""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import json
+import re
+from pathlib import Path
+
+
+VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "seeds")
+PREDECLARED_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
+
+
+def render_script(
+    source: str, run_tag: str, stages: list[str], seeds: list[int]
+) -> str:
+    replacements = {
+        "RUN_TAG": repr(run_tag),
+        "STAGES": repr(stages),
+        "SEEDS": repr(seeds),
+    }
+    rendered = source
+    for name, value in replacements.items():
+        rendered, count = re.subn(
+            rf"(?m)^{name}\s*=.*$", f"{name} = {value}", rendered, count=1
+        )
+        if count != 1:
+            raise ValueError(f"could not uniquely replace {name}")
+    ast.parse(rendered)
+    return rendered
+
+
+def kernel_metadata(user: str) -> dict:
+    return {
+        "id": f"{user}/multiseed-phase-b35-run",
+        "title": "multiseed-phase-b35-run",
+        "code_file": "run_phase_b35.py",
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": False,
+        "enable_internet": True,
+        "dataset_sources": [
+            f"{user}/tax-fraud-multiseed-phase-b35-code",
+            f"{user}/tax-fraud-v21-phase-b1-data",
+        ],
+        "competition_sources": [],
+        "kernel_sources": [],
+    }
+
+
+def _validate_stages(stages: list[str]) -> None:
+    unknown = [stage for stage in stages if stage not in VALID_STAGES]
+    ordered = [stage for stage in VALID_STAGES if stage in stages]
+    if unknown or not stages or stages != ordered or "seeds" not in stages:
+        raise ValueError(
+            f"stages must be an ordered subset of {VALID_STAGES} and include seeds: "
+            f"{stages}"
+        )
+
+
+def _validate_seeds(seeds: list[int]) -> None:
+    ordered = [seed for seed in PREDECLARED_SEEDS if seed in seeds]
+    if not seeds or len(seeds) != len(set(seeds)) or seeds != ordered:
+        raise ValueError(
+            "seeds must be an ordered, non-empty subset of "
+            f"{PREDECLARED_SEEDS}: {seeds}"
+        )
+
+
+def build_kernel(
+    user: str, tag: str, out: Path, stages: list[str], seeds: list[int]
+) -> None:
+    _validate_stages(stages)
+    _validate_seeds(seeds)
+    source = Path(__file__).with_name("run_phase_b35.py").read_text(encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "run_phase_b35.py").write_text(
+        render_script(source, tag, stages, seeds), encoding="utf-8"
+    )
+    (out / "kernel-metadata.json").write_text(
+        json.dumps(kernel_metadata(user), indent=2), encoding="utf-8"
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--user", required=True)
+    parser.add_argument("--tag", required=True)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--stages", default=",".join(VALID_STAGES))
+    parser.add_argument(
+        "--seeds", default=",".join(str(seed) for seed in PREDECLARED_SEEDS)
+    )
+    args = parser.parse_args(argv)
+    stages = [item.strip() for item in args.stages.split(",") if item.strip()]
+    try:
+        seeds = [int(item.strip()) for item in args.seeds.split(",") if item.strip()]
+    except ValueError as exc:
+        parser.error(f"--seeds must be comma-separated integers: {exc}")
+    build_kernel(args.user, args.tag, args.out, stages, seeds)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+===== fl/phase_b35_multiseed_xgb/tests/test_kaggle_b35.py =====
+from __future__ import annotations
+
+import ast
+import hashlib
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+
+FL_ROOT = Path(__file__).resolve().parents[2]
+KAGGLE_DIR = FL_ROOT / "phase_b35_multiseed_xgb" / "kaggle"
+
+
+def _load(name: str):
+    path = KAGGLE_DIR / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"_b35_test_{name}", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+build_packages_b35 = _load("build_packages_b35")
+make_kernel_b35 = _load("make_kernel_b35")
+run_phase_b35 = _load("run_phase_b35")
+
+
+def _json_write(path: Path, value: object) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+def test_b3_runner_is_discovered_and_loaded_by_file_path(tmp_path):
+    mounted = (
+        tmp_path
+        / "input"
+        / "code"
+        / "phase_b3_local_centralized_xgb"
+        / "kaggle"
+    )
+    mounted.mkdir(parents=True)
+    shutil.copy2(
+        FL_ROOT / "phase_b3_local_centralized_xgb" / "kaggle" / "run_phase_b3.py",
+        mounted / "run_phase_b3.py",
+    )
+    found = run_phase_b35.locate_b3_runner(
+        tmp_path / "input", extract_dir=tmp_path / "zip"
+    )
+    assert found == mounted / "run_phase_b3.py"
+    assert run_phase_b35.load_b3_runner(found).XGBOOST_PIN == "xgboost==3.1.2"
+
+
+@pytest.mark.parametrize("failed_gate", ["contract", "smoke"])
+def test_gate_failure_skips_seeds_and_writes_status(tmp_path, failed_gate):
+    called = []
+
+    def runner(stage, _context, _log, _timeout):
+        called.append(stage)
+        return stage != failed_gate, stage
+
+    stages = [failed_gate, "smoke", "seeds"] if failed_gate == "contract" else ["smoke", "seeds"]
+    records, exit_code = run_phase_b35.orchestrate(
+        stages, tmp_path, {"json_write": _json_write}, runner=runner
+    )
+    assert exit_code == 1
+    assert called == [failed_gate]
+    assert records[-1]["status"] == "SKIPPED"
+    assert (tmp_path / "stage_status.json").is_file()
+    assert (tmp_path / "SUMMARY.json").is_file()
+
+
+def test_seed_stage_attempts_all_and_persists_after_each(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "environment.json").write_text("{}", encoding="utf-8")
+    (out / "code_identity.json").write_text("{}", encoding="utf-8")
+    calls = []
+    writes = []
+
+    def run_logged(command, log, **kwargs):
+        seed = int(command[command.index("--seed") + 1])
+        calls.append((seed, kwargs["timeout"], log))
+        return SimpleNamespace(returncode=7 if seed == 20260820 else 0, stdout="")
+
+    def tracked_write(path, value):
+        writes.append((path.name, json.loads(json.dumps(value))))
+        _json_write(path, value)
+
+    ctx = {
+        "out": out,
+        "code": tmp_path / "code",
+        "data": tmp_path / "data",
+        "rb1": SimpleNamespace(_run_logged=run_logged),
+        "json_write": tracked_write,
+        "seeds": [20260819, 20260820, 20260821],
+    }
+    passed, detail = run_phase_b35._stage_seeds(
+        ctx, out / "logs" / "seeds.log", 999999
+    )
+    assert passed is False
+    assert [item[0] for item in calls] == [20260819, 20260820, 20260821]
+    assert all(item[1] == 10800 for item in calls)
+    seed_writes = [value for name, value in writes if name == "seeds_status.json"]
+    assert [len(value) for value in seed_writes] == [1, 2, 3]
+    assert [item["status"] for item in seed_writes[-1]] == ["PASS", "FAIL", "PASS"]
+    assert "20260820=FAIL" in detail
+    for seed in ctx["seeds"]:
+        assert (out / f"seed_{seed}" / "environment.json").is_file()
+        assert (out / f"seed_{seed}" / "code_identity.json").is_file()
+
+
+def test_make_kernel_metadata_render_idempotence_and_seed_substitution(tmp_path):
+    stages = ["env", "contract", "smoke", "seeds"]
+    seeds = [20260819, 20260822]
+    make_kernel_b35.build_kernel("alice", "tag-1", tmp_path, stages, seeds)
+    first = (tmp_path / "run_phase_b35.py").read_text(encoding="utf-8")
+    make_kernel_b35.build_kernel("alice", "tag-1", tmp_path, stages, seeds)
+    assert (tmp_path / "run_phase_b35.py").read_text(encoding="utf-8") == first
+    tree = ast.parse(first)
+    assignments = {
+        node.targets[0].id: ast.literal_eval(node.value)
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and len(node.targets) == 1
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id in {"RUN_TAG", "STAGES", "SEEDS"}
+    }
+    assert assignments == {"RUN_TAG": "tag-1", "STAGES": stages, "SEEDS": seeds}
+    metadata = json.loads((tmp_path / "kernel-metadata.json").read_text(encoding="utf-8"))
+    assert metadata["id"] == "alice/multiseed-phase-b35-run"
+    assert metadata["title"] == "multiseed-phase-b35-run"
+    assert metadata["code_file"] == "run_phase_b35.py"
+    assert metadata["is_private"] is True
+    assert metadata["enable_internet"] is True
+    assert metadata["enable_gpu"] is False
+    assert metadata["dataset_sources"] == [
+        "alice/tax-fraud-multiseed-phase-b35-code",
+        "alice/tax-fraud-v21-phase-b1-data",
+    ]
+
+
+def _fake_fl(root: Path) -> Path:
+    fl = root / "fl"
+    (fl / "kaggle_run").mkdir(parents=True)
+    shutil.copy2(
+        FL_ROOT / "kaggle_run" / "build_packages.py",
+        fl / "kaggle_run" / "build_packages.py",
+    )
+    b2_kaggle = fl / "phase_b2_direct_fedxgb" / "kaggle"
+    b2_kaggle.mkdir(parents=True)
+    shutil.copy2(
+        FL_ROOT / "phase_b2_direct_fedxgb" / "kaggle" / "build_packages_b2.py",
+        b2_kaggle / "build_packages_b2.py",
+    )
+    (fl / "phase_b2_direct_fedxgb" / "keep.py").write_text(
+        "KEEP_B2 = True\n", encoding="utf-8"
+    )
+    (fl / "phase_b2_direct_fedxgb" / "provenance").mkdir()
+    (fl / "phase_b2_direct_fedxgb" / "provenance" / "old.txt").write_text(
+        "x", encoding="utf-8"
+    )
+    b3_kaggle = fl / "phase_b3_local_centralized_xgb" / "kaggle"
+    b3_kaggle.mkdir(parents=True)
+    shutil.copy2(
+        FL_ROOT / "phase_b3_local_centralized_xgb" / "kaggle" / "build_packages_b3.py",
+        b3_kaggle / "build_packages_b3.py",
+    )
+    (fl / "phase_b3_local_centralized_xgb" / "keep.py").write_text(
+        "KEEP_B3 = True\n", encoding="utf-8"
+    )
+    (fl / "src" / "pkg").mkdir(parents=True)
+    (fl / "src" / "pkg" / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (fl / "src" / "pkg" / "__pycache__").mkdir()
+    (fl / "src" / "pkg" / "__pycache__" / "module.pyc").write_bytes(b"excluded")
+    b35 = fl / "phase_b35_multiseed_xgb"
+    (b35 / "provenance").mkdir(parents=True)
+    (b35 / "keep.py").write_text("KEEP_B35 = True\n", encoding="utf-8")
+    (b35 / "provenance" / "notes.txt").write_text("x", encoding="utf-8")
+    (b35 / "b35_local_output").mkdir()
+    (b35 / "b35_local_output" / "result.json").write_text("{}", encoding="utf-8")
+    (fl / "pyproject.toml").write_text("[build-system]\n", encoding="utf-8")
+    return fl
+
+
+def test_build_package_exclusions_checksums_identity_and_metadata(tmp_path):
+    fl = _fake_fl(tmp_path / "source")
+    code = build_packages_b35.build_package(fl, tmp_path / "package", "alice")
+    assert not any(path.name == "__pycache__" for path in code.rglob("*"))
+    assert not (code / "phase_b2_direct_fedxgb" / "provenance").exists()
+    assert not (code / "phase_b35_multiseed_xgb" / "provenance").exists()
+    assert not (code / "phase_b35_multiseed_xgb" / "b35_local_output").exists()
+    for phase in (
+        "phase_b2_direct_fedxgb",
+        "phase_b3_local_centralized_xgb",
+        "phase_b35_multiseed_xgb",
+    ):
+        assert (code / phase / "keep.py").is_file()
+    lines = (code / "CODE_SHA256.txt").read_text(encoding="utf-8").splitlines()
+    covered = set()
+    for line in lines:
+        digest, name = line.split(" *./", 1)
+        covered.add(name)
+        assert hashlib.sha256((code / name).read_bytes()).hexdigest() == digest
+    actual = {
+        path.relative_to(code).as_posix()
+        for path in code.rglob("*")
+        if path.is_file()
+        and path.relative_to(code).as_posix() not in build_packages_b35.GENERATED_FILES
+    }
+    assert covered == actual
+    identity = json.loads((code / "CODE_IDENTITY.json").read_text(encoding="utf-8"))
+    assert set(identity) == {
+        "built_utc",
+        "git_commit",
+        "git_branch",
+        "git_dirty",
+        "file_count",
+        "code_sha256_digest",
+    }
+    assert identity["file_count"] == len(lines)
+    assert identity["code_sha256_digest"] == hashlib.sha256(
+        (code / "CODE_SHA256.txt").read_bytes()
+    ).hexdigest()
+    metadata = json.loads((code / "dataset-metadata.json").read_text(encoding="utf-8"))
+    assert metadata["id"] == "alice/tax-fraud-multiseed-phase-b35-code"
+    assert metadata["isPrivate"] is True
+
+
+def test_build_package_refuses_secret_looking_filename(tmp_path):
+    fl = _fake_fl(tmp_path / "source")
+    (fl / "src" / "kaggle.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="secret-looking"):
+        build_packages_b35.build_package(fl, tmp_path / "package", "alice")
+
+
+def test_modules_import_cleanly():
+    for module in (build_packages_b35, make_kernel_b35, run_phase_b35):
+        assert module is not None
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join(
+        [
+            str(FL_ROOT / "src"),
+            str(FL_ROOT / "phase_b2_direct_fedxgb"),
+            str(FL_ROOT / "phase_b3_local_centralized_xgb"),
+            str(FL_ROOT / "phase_b35_multiseed_xgb"),
+            str(KAGGLE_DIR),
+        ]
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import run_phase_b35, make_kernel_b35, build_packages_b35",
+        ],
+        cwd=KAGGLE_DIR,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+codex
+The B3.5 implementation matches the requested model closely. I’m checking the B3.6 runner/config interfaces and current worktree now, so the adapted command names and package fixtures align without touching existing files.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Write-Output '===== status ====='; git status --short; Write-Output '===== b36 files ====='; rg --files fl/phase_b36_fold_sensitivity; Write-Output '===== run_fold_seed.py ====='; Get-Content -LiteralPath fl/phase_b36_fold_sensitivity/run_fold_seed.py -Raw; Write-Output '===== config ====='; Get-Content -LiteralPath fl/phase_b36_fold_sensitivity/configs/b36_fold_seeds.yaml -Raw" in D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework
+ succeeded in 5344ms:
+===== status =====
+ M fl/README.md
+ M fl/pyproject.toml
+ M fl/src/taxsyn_fl/federated_xgb.py
+ M fl/src/taxsyn_fl/metrics.py
+ M fl/src/taxsyn_fl/pipeline.py
+ M fl/tests/test_federated_smoke.py
+?? fl/configs/b1_state5_standard.yaml
+?? fl/kaggle_run/
+?? fl/phase_b2_direct_fedxgb/
+?? fl/phase_b35_multiseed_xgb/
+?? fl/phase_b36_fold_sensitivity/
+?? fl/phase_b3_local_centralized_xgb/
+?? fl/scripts/run_cf_fsd.py
+?? fl/src/taxsyn_fl/config.py
+?? fl/src/taxsyn_fl/crossfit.py
+?? fl/src/taxsyn_fl/fed_runtime.py
+?? fl/src/taxsyn_fl/fed_worker.py
+?? fl/src/taxsyn_fl/manifest.py
+?? fl/tests/fake_fed_entry.py
+?? fl/tests/test_config_contract.py
+?? fl/tests/test_crossfit.py
+?? fl/tests/test_fed_runtime.py
+?? fl/tests/test_kaggle_tooling.py
+?? fl/tests/test_pipeline_e2e.py
+?? fl/tests/test_report_metrics.py
+?? fl/tests/test_validate_outputs.py
+?? fl/tools/
+===== b36 files =====
+rg : The term 'rg' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the 
+spelling of the name, or if a path was included, verify that the path is correct and try again.
+At line:2 char:94
++ ...  git status --short; Write-Output '===== b36 files ====='; rg --files ...
++                                                                ~~
+    + CategoryInfo          : ObjectNotFound: (rg:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+===== run_fold_seed.py =====
+Get-Content : Cannot find path 'fl/phase_b36_fold_sensitivity/run_fold_seed.py' because it does not exist.
+At line:2 char:181
++ ... .py ====='; Get-Content -LiteralPath fl/phase_b36_fold_sensitivity/ru ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (fl/phase_b36_fo...un_fold_seed.py:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+===== config =====
+# Phase B3.6: CF-FSD fold-assignment sensitivity.
+# Seeds were declared BEFORE any B3.6 run or result: the original B1 fold seed plus the four
+# consecutive successors (same convention as the B3.5 training seeds). None may be added,
+# dropped or replaced after results are seen.
+fold_seeds: [20260819, 20260820, 20260821, 20260822, 20260823]
+training_seed: 20260819      # XGBoost seed, FIXED for every run
+n_folds: 5
+method: cf_fsd
+config: configs/b1_state5_standard.yaml   # frozen B1 config, read only
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -LiteralPath fl/phase_b36_fold_sensitivity -Recurse -Force | Select-Object FullName,Length; Write-Output '===== sibling runner APIs ====='; Get-Content -LiteralPath fl/phase_b35_multiseed_xgb/run_seed.py -Raw; Write-Output '===== b36 tests existing ====='; if (Test-Path -LiteralPath fl/phase_b36_fold_sensitivity/tests) { Get-ChildItem -LiteralPath fl/phase_b36_fold_sensitivity/tests -Force | Select-Object Name,Length }" in D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework
+ succeeded in 450ms:
+
+FullName                                                                                                               
+--------                                                                                                               
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\configs                        
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle                         
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\provenance                     
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\tests                          
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\configs\b36_fold_seeds.yaml    
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\provenance\B35_FREEZE_SHA256...
+===== sibling runner APIs =====
+"""Run one declared B3.5 seed across Direct, CF-FSD, and B3 references."""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import subprocess
+import time
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import direct_b2
+import local_central_b3
+import validate_b3
+import validate_direct
+from b35_config import ALLOWED_METHODS, load_b35_config
+from b3_config import load_b3_config
+from direct_config import load_direct_config
+from fixed_folds import fixed_fold_seed
+from taxsyn_fl.config import load_config
+from taxsyn_fl.manifest import environment_record, sha256_file
+from taxsyn_fl.pipeline import run_cf_fsd_config
+
+
+PHASE_DIR = Path(__file__).resolve().parent
+FL_ROOT = PHASE_DIR.parent
+DEFAULT_B35_CONFIG = PHASE_DIR / "configs" / "b35_seeds.yaml"
+FORBIDDEN_COMPONENTS = {"kaggle_out", "phase_b2_outputs", "phase_b3_outputs"}
+
+
+def _utc_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _guard_output_dir(path: Path) -> None:
+    components = {part.lower() for part in (*path.parts, *path.resolve().parts)}
+    prefixed = next(
+        (part for part in components if part.startswith(("b1_", "b2_"))), None
+    )
+    forbidden = prefixed or next(
+        (part for part in components if part in FORBIDDEN_COMPONENTS), None
+    )
+    if forbidden is not None:
+        raise ValueError(f"refusing frozen-output-looking path ({forbidden}): {path}")
+
+
+def _load_b1_validator() -> ModuleType:
+    path = FL_ROOT / "tools" / "validate_outputs.py"
+    spec = importlib.util.spec_from_file_location("b35_b1_validate_outputs", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load B1 validator from {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _write_report(run_dir: Path, report: dict) -> None:
+    (run_dir / "validation_report.json").write_text(
+        json.dumps(report, indent=2, default=str), encoding="utf-8"
+    )
+
+
+def _validation_summary(report: dict) -> tuple[list[str], list[str]]:
+    passed = [str(item["name"]) for item in report.get("checks", []) if item.get("passed")]
+    failed = [str(item["name"]) for item in report.get("checks", []) if not item.get("passed")]
+    if not report.get("passed", False) and not failed:
+        failed = ["validator"]
+    return passed, failed
+
+
+def _model_hashes(run_dir: Path, method: str, folds: int | None = None) -> dict[str, str]:
+    if method == "direct":
+        names = ["direct.json"]
+    elif method == "cf_fsd":
+        names = ["student.json"] + [f"teacher_fold{fold}.json" for fold in range(folds or 0)]
+    else:
+        names = [f"local_{state}.json" for state in ("CA", "FL", "IL", "NY", "TX")]
+        names.append("centralized.json")
+    return {
+        f"models/{name}": sha256_file(run_dir / "models" / name)
+        for name in names
+        if (run_dir / "models" / name).is_file()
+    }
+
+
+def _code_ids() -> dict[str, Any]:
+    sources = {
+        "run_seed": Path(__file__),
+        "fixed_folds": PHASE_DIR / "fixed_folds.py",
+        "b1_pipeline": FL_ROOT / "src" / "taxsyn_fl" / "pipeline.py",
+        "b2_runner": FL_ROOT / "phase_b2_direct_fedxgb" / "direct_b2.py",
+        "b3_runner": FL_ROOT / "phase_b3_local_centralized_xgb" / "local_central_b3.py",
+    }
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=FL_ROOT, capture_output=True,
+            text=True, check=True,
+        ).stdout.strip()
+    except Exception:  # pragma: no cover - provenance best effort
+        commit = None
+    return {
+        "git_commit": commit,
+        "source_sha256": {name: sha256_file(path) for name, path in sources.items()},
+    }
+
+
+def _overrides_for(cfg_overrides: dict | None, method: str) -> dict:
+    if not cfg_overrides:
+        return {}
+    value = cfg_overrides.get(method, {})
+    if not isinstance(value, dict):
+        raise ValueError(f"cfg_overrides[{method!r}] must be a mapping")
+    return value
+
+
+def _load_default(loader, path: Path, tables: str | Path | None):
+    """Let a CLI ``--tables`` value resolve the standard ${TAXSYN_TABLES} config."""
+    if tables is None:
+        return loader(path)
+    marker = object()
+    previous = os.environ.get("TAXSYN_TABLES", marker)
+    os.environ["TAXSYN_TABLES"] = str(tables)
+    try:
+        return loader(path)
+    finally:
+        if previous is marker:
+            os.environ.pop("TAXSYN_TABLES", None)
+        else:
+            os.environ["TAXSYN_TABLES"] = previous
+
+
+def run_seed(
+    seed: int,
+    out_dir: str | Path,
+    tables: str | Path | None = None,
+    methods: list[str] | tuple[str, ...] | None = None,
+    fold_seed: int = 20260819,
+    cfg_overrides: dict | None = None,
+    b1_cfg=None,
+    b2_cfg=None,
+    b3_cfg=None,
+    validate: bool = True,
+) -> dict:
+    """Run all requested methods for one seed and persist an audit-friendly record."""
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("seed must be an integer")
+    if fold_seed != 20260819:
+        raise ValueError("fold_seed must remain 20260819")
+    selected = list(methods or ("direct", "cf_fsd", "local_central"))
+    if not selected or len(set(selected)) != len(selected) or set(selected) - ALLOWED_METHODS:
+        raise ValueError(f"methods must be unique members of {sorted(ALLOWED_METHODS)}")
+
+    out = Path(out_dir)
+    _guard_output_dir(out)
+    out.mkdir(parents=True, exist_ok=True)
+    started_utc = _utc_now()
+    records: dict[str, dict] = {}
+
+    configs = load_b35_config(DEFAULT_B35_CONFIG).configs
+    supplied = {"direct": b2_cfg, "cf_fsd": b1_cfg, "local_central": b3_cfg}
+    loaders = {"direct": load_direct_config, "cf_fsd": load_config, "local_central": load_b3_config}
+    loaded = {
+        method: supplied[method]
+        if supplied[method] is not None
+        else _load_default(loaders[method], configs[method], tables)
+        for method in selected
+    }
+
+    for method in selected:
+        run_dir = out / ("b3" if method == "local_central" else method)
+        began = time.perf_counter()
+        cfg = loaded[method]
+        changes = _overrides_for(cfg_overrides, method)
+        if tables is not None:
+            changes = {**changes, "tables": str(tables)}
+        changes["seed"] = seed
+        cfg = replace(cfg, **changes)
+        record = {
+            "status": "FAIL",
+            "seconds": 0.0,
+            "run_dir": str(run_dir.resolve()),
+            "validation_passed": False,
+            "passed_checks": [],
+            "failed_checks": [],
+            "model_sha256": {},
+            "federated_jobs": 1 if method == "direct" else (cfg.folds + 1 if method == "cf_fsd" else 0),
+        }
+        stage = "run"
+        try:
+            if method == "direct":
+                direct_b2.run_direct_b2(cfg, run_dir)
+            elif method == "cf_fsd":
+                with fixed_fold_seed(fold_seed):
+                    run_cf_fsd_config(cfg, run_dir)
+            else:
+                local_central_b3.run_b3(cfg, run_dir)
+
+            if validate:
+                stage = "validation"
+                if method == "direct":
+                    report = validate_direct.validate_run(run_dir, cfg.tables)
+                elif method == "cf_fsd":
+                    report = _load_b1_validator().validate_run(run_dir, cfg.tables)
+                else:
+                    report = validate_b3.validate_run(run_dir, cfg.tables, retrain=False)
+                _write_report(run_dir, report)
+                record["passed_checks"], record["failed_checks"] = _validation_summary(report)
+                record["validation_passed"] = bool(report.get("passed", False))
+                record["status"] = "PASS" if report.get("passed", False) else "FAIL"
+            else:
+                record["status"] = "PASS"
+            record["model_sha256"] = _model_hashes(
+                run_dir, method, getattr(cfg, "folds", None)
+            )
+        except Exception as exc:  # keep the other declared methods running
+            failure_name = f"{stage}_exception"
+            record["failed_checks"].append(failure_name)
+            record["error"] = f"{type(exc).__name__}: {exc}"
+            if stage == "validation":
+                _write_report(
+                    run_dir,
+                    {
+                        "passed": False,
+                        "checks": [
+                            {"name": failure_name, "passed": False, "detail": record["error"]}
+                        ],
+                    },
+                )
+            if run_dir.exists():
+                try:
+                    record["model_sha256"] = _model_hashes(
+                        run_dir, method, getattr(cfg, "folds", None)
+                    )
+                except Exception:
+                    pass
+        finally:
+            record["seconds"] = round(time.perf_counter() - began, 6)
+            records[method] = record
+
+    result = {
+        "seed": seed,
+        "fold_seed": fold_seed,
+        "started_utc": started_utc,
+        "finished_utc": _utc_now(),
+        "status": "PASS" if all(item["status"] == "PASS" for item in records.values()) else "FAIL",
+        "methods": records,
+        "environment": environment_record(),
+        "code_ids": _code_ids(),
+    }
+    (out / "seed_record.json").write_text(
+        json.dumps(result, indent=2, default=str), encoding="utf-8"
+    )
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", required=True, type=int)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--tables", required=True)
+    parser.add_argument("--methods", nargs="+", choices=sorted(ALLOWED_METHODS))
+    parser.add_argument("--b35-config", default=str(DEFAULT_B35_CONFIG))
+    args = parser.parse_args(argv)
+    experiment = load_b35_config(args.b35_config)
+    if args.seed not in experiment.seeds:
+        parser.error(f"seed {args.seed} is not declared in {args.b35_config}")
+    selected = args.methods or experiment.methods
+    result = run_seed(
+        args.seed, args.out, tables=args.tables, methods=selected,
+        fold_seed=experiment.fold_seed,
+        b1_cfg=_load_default(load_config, experiment.configs["cf_fsd"], args.tables)
+        if "cf_fsd" in selected else None,
+        b2_cfg=_load_default(load_direct_config, experiment.configs["direct"], args.tables)
+        if "direct" in selected else None,
+        b3_cfg=_load_default(load_b3_config, experiment.configs["local_central"], args.tables)
+        if "local_central" in selected else None,
+    )
+    return 0 if result["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+===== b36 tests existing =====
+
+
+
+apply patch
+patch: completed
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\build_packages_b36.py
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..85fdde27b1a725c8b2704bf6cfd866c57a64da81
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+@@ -0,0 +1,181 @@
++#!/usr/bin/env python3
++"""Build the private, code-only Kaggle dataset for Phase B3.6."""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import importlib.util
++import json
++import shutil
++from datetime import datetime, timezone
++from pathlib import Path
++
++
++CODE_ITEMS = (
++    "src",
++    "scripts",
++    "configs",
++    "tests",
++    "tools",
++    "kaggle_run",
++    "phase_b2_direct_fedxgb",
++    "phase_b3_local_centralized_xgb",
++    "phase_b35_multiseed_xgb",
++    "phase_b36_fold_sensitivity",
++    "pyproject.toml",
++)
++EXCLUDED_DIRS = {
++    "__pycache__",
++    ".pytest_cache",
++    "results",
++    "docs",
++    "upstream",
++    "provenance",
++    "output",
++    "outputs",
++    "dist",
++    "build",
++}
++GENERATED_FILES = {"CODE_SHA256.txt", "CODE_IDENTITY.json", "dataset-metadata.json"}
++
++
++def _load_b3_builder(fl_dir: Path):
++    path = (
++        fl_dir
++        / "phase_b3_local_centralized_xgb"
++        / "kaggle"
++        / "build_packages_b3.py"
++    )
++    if not path.is_file():
++        raise FileNotFoundError(f"frozen B3 package builder not found: {path}")
++    spec = importlib.util.spec_from_file_location("_phase_b3_build_packages", path)
++    if spec is None or spec.loader is None:
++        raise ImportError(f"cannot load frozen B3 package builder: {path}")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def _is_local_output_dir(name: str) -> bool:
++    lowered = name.lower()
++    return lowered in EXCLUDED_DIRS or lowered.startswith(
++        ("b1_", "b2_", "b3_", "b35_", "b36_", "run_")
++    )
++
++
++def _excluded(relative: Path, b1, *, is_dir: bool) -> bool:
++    directory_parts = relative.parts if is_dir else relative.parts[:-1]
++    return b1._excluded(relative) or any(
++        _is_local_output_dir(part) for part in directory_parts
++    )
++
++
++def _candidate_paths(fl_dir: Path) -> list[Path]:
++    found: list[Path] = []
++    for item in CODE_ITEMS:
++        source = fl_dir / item
++        if not source.exists():
++            continue
++        found.append(source)
++        if source.is_dir():
++            found.extend(source.rglob("*"))
++    return found
++
++
++def _copy_tree(
++    source: Path, target: Path, fl_dir: Path, output_root: Path, b1, b2
++) -> None:
++    for path in source.rglob("*"):
++        if b2._inside(path, output_root):
++            continue
++        relative_to_fl = path.relative_to(fl_dir)
++        if _excluded(relative_to_fl, b1, is_dir=path.is_dir()):
++            continue
++        destination = target / path.relative_to(source)
++        if path.is_dir():
++            destination.mkdir(parents=True, exist_ok=True)
++        elif path.is_file():
++            destination.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(path, destination)
++
++
++def build_package(fl_dir: Path, out: Path, user: str) -> Path:
++    fl_dir = fl_dir.resolve()
++    output_root = out.resolve()
++    if output_root == fl_dir:
++        raise ValueError("--out must not be the source fl directory")
++    if not (fl_dir / "pyproject.toml").is_file():
++        raise FileNotFoundError(f"missing package input: {fl_dir / 'pyproject.toml'}")
++    b3 = _load_b3_builder(fl_dir)
++    b2 = b3._load_b2_builder(fl_dir)
++    b1 = b2._load_b1_builder(fl_dir)
++    candidates = [
++        path for path in _candidate_paths(fl_dir) if not b2._inside(path, output_root)
++    ]
++    secret_paths = [
++        path for path in candidates if b1._secret_looking(path.relative_to(fl_dir))
++    ]
++    b1._scan_secrets(secret_paths)
++    git_commit = b2._git_value(fl_dir, "rev-parse", "HEAD")
++    git_branch = b2._git_value(fl_dir, "rev-parse", "--abbrev-ref", "HEAD")
++    git_dirty = b2._git_dirty(fl_dir)
++
++    code_out = output_root / "code"
++    if code_out.exists():
++        raise FileExistsError(f"output code directory already exists: {code_out}")
++    code_out.mkdir(parents=True)
++    for item in CODE_ITEMS:
++        source = fl_dir / item
++        if not source.exists():
++            continue
++        target = code_out / item
++        if source.is_dir():
++            target.mkdir(parents=True, exist_ok=True)
++            _copy_tree(source, target, fl_dir, output_root, b1, b2)
++        else:
++            shutil.copy2(source, target)
++
++    entries = b2._manifest_entries(code_out)
++    manifest_text = "".join(f"{digest} *./{name}\n" for name, digest in entries)
++    checksum_path = code_out / "CODE_SHA256.txt"
++    checksum_path.write_text(manifest_text, encoding="utf-8", newline="\n")
++    checksum_digest = hashlib.sha256(checksum_path.read_bytes()).hexdigest()
++    identity = {
++        "built_utc": datetime.now(timezone.utc).isoformat(),
++        "git_commit": git_commit,
++        "git_branch": git_branch,
++        "git_dirty": git_dirty,
++        "file_count": len(entries),
++        "code_sha256_digest": checksum_digest,
++    }
++    (code_out / "CODE_IDENTITY.json").write_text(
++        json.dumps(identity, indent=2), encoding="utf-8"
++    )
++    metadata = {
++        "title": "tax-fraud-foldseed-phase-b36-code",
++        "id": f"{user}/tax-fraud-foldseed-phase-b36-code",
++        "licenses": [{"name": "other"}],
++        "isPrivate": True,
++    }
++    (code_out / "dataset-metadata.json").write_text(
++        json.dumps(metadata, indent=2), encoding="utf-8"
++    )
++    byte_size = sum(path.stat().st_size for path in code_out.rglob("*") if path.is_file())
++    print(f"files: {len(entries)}")
++    print(f"bytes: {byte_size}")
++    return code_out
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--fl-dir", default="fl", type=Path)
++    parser.add_argument("--out", required=True, type=Path)
++    parser.add_argument("--user", required=True)
++    args = parser.parse_args(argv)
++    build_package(args.fl_dir, args.out, args.user)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..96f2a8124937ca2aa77a8e38b9018ae6a5060c97
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++"""Render the private Kaggle kernel for the Phase B3.6 fold-seed run."""
++
++from __future__ import annotations
++
++import argparse
++import ast
++import json
++import re
++from pathlib import Path
++
++
++VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "folds")
++PREDECLARED_FOLD_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
++
++
++def render_script(
++    source: str, run_tag: str, stages: list[str], fold_seeds: list[int]
++) -> str:
++    replacements = {
++        "RUN_TAG": repr(run_tag),
++        "STAGES": repr(stages),
++        "FOLD_SEEDS": repr(fold_seeds),
++    }
++    rendered = source
++    for name, value in replacements.items():
++        rendered, count = re.subn(
++            rf"(?m)^{name}\s*=.*$", f"{name} = {value}", rendered, count=1
++        )
++        if count != 1:
++            raise ValueError(f"could not uniquely replace {name}")
++    ast.parse(rendered)
++    return rendered
++
++
++def kernel_metadata(user: str) -> dict:
++    return {
++        "id": f"{user}/foldseed-phase-b36-run",
++        "title": "foldseed-phase-b36-run",
++        "code_file": "run_phase_b36.py",
++        "language": "python",
++        "kernel_type": "script",
++        "is_private": True,
++        "enable_gpu": False,
++        "enable_internet": True,
++        "dataset_sources": [
++            f"{user}/tax-fraud-foldseed-phase-b36-code",
++            f"{user}/tax-fraud-v21-phase-b1-data",
++        ],
++        "competition_sources": [],
++        "kernel_sources": [],
++    }
++
++
++def _validate_stages(stages: list[str]) -> None:
++    unknown = [stage for stage in stages if stage not in VALID_STAGES]
++    ordered = [stage for stage in VALID_STAGES if stage in stages]
++    if unknown or not stages or stages != ordered or "folds" not in stages:
++        raise ValueError(
++            f"stages must be an ordered subset of {VALID_STAGES} and include folds: "
++            f"{stages}"
++        )
++
++
++def _validate_fold_seeds(fold_seeds: list[int]) -> None:
++    ordered = [seed for seed in PREDECLARED_FOLD_SEEDS if seed in fold_seeds]
++    if (
++        not fold_seeds
++        or len(fold_seeds) != len(set(fold_seeds))
++        or fold_seeds != ordered
++    ):
++        raise ValueError(
++            "fold seeds must be an ordered, non-empty subset of "
++            f"{PREDECLARED_FOLD_SEEDS}: {fold_seeds}"
++        )
++
++
++def build_kernel(
++    user: str, tag: str, out: Path, stages: list[str], fold_seeds: list[int]
++) -> None:
++    _validate_stages(stages)
++    _validate_fold_seeds(fold_seeds)
++    source = Path(__file__).with_name("run_phase_b36.py").read_text(encoding="utf-8")
++    out.mkdir(parents=True, exist_ok=True)
++    (out / "run_phase_b36.py").write_text(
++        render_script(source, tag, stages, fold_seeds), encoding="utf-8"
++    )
++    (out / "kernel-metadata.json").write_text(
++        json.dumps(kernel_metadata(user), indent=2), encoding="utf-8"
++    )
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--user", required=True)
++    parser.add_argument("--tag", required=True)
++    parser.add_argument("--out", required=True, type=Path)
++    parser.add_argument("--stages", default=",".join(VALID_STAGES))
++    parser.add_argument(
++        "--seeds", default=",".join(str(seed) for seed in PREDECLARED_FOLD_SEEDS)
++    )
++    args = parser.parse_args(argv)
++    stages = [item.strip() for item in args.stages.split(",") if item.strip()]
++    try:
++        fold_seeds = [
++            int(item.strip()) for item in args.seeds.split(",") if item.strip()
++        ]
++    except ValueError as exc:
++        parser.error(f"--seeds must be comma-separated integers: {exc}")
++    build_kernel(args.user, args.tag, args.out, stages, fold_seeds)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c13af7210961052c347000a905176309d4b6c5a
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+@@ -0,0 +1,406 @@
++#!/usr/bin/env python3
++"""Run the Phase B3.6 fold-seed sensitivity experiment on Kaggle."""
++
++from __future__ import annotations
++
++import importlib.util
++import json
++import os
++import shutil
++import sys
++import time
++import zipfile
++from pathlib import Path
++from typing import Callable
++
++
++RUN_TAG = "default"
++STAGES = ["env", "tests", "data", "contract", "smoke", "folds"]
++FOLD_SEEDS = [20260819, 20260820, 20260821, 20260822, 20260823]
++
++XGBOOST_PIN = "xgboost==3.1.2"
++PREDECLARED_FOLD_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
++KAGGLE_INPUT_DIR = Path(os.environ.get("KAGGLE_INPUT_DIR", "/kaggle/input"))
++KAGGLE_WORKING_DIR = Path(os.environ.get("KAGGLE_WORKING_DIR", "/kaggle/working"))
++VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "folds")
++MANDATORY_STAGES = set(VALID_STAGES)
++GATE_STAGES = {"env", "tests", "data", "contract", "smoke"}
++STAGE_TIMEOUTS = {
++    "env": 900,
++    "tests": 1200,
++    "data": 900,
++    "contract": 1800,
++    "smoke": 600,
++    "folds": 10800 * len(PREDECLARED_FOLD_SEEDS),
++}
++FOLD_SEED_TIMEOUT = 10800
++
++
++def _safe_extract_archives(input_dir: Path, extract_dir: Path) -> None:
++    """Extract mounted zip datasets with the frozen runners' traversal guard."""
++    for archive in sorted(input_dir.glob("**/*.zip")):
++        target = extract_dir / archive.stem
++        target_root = target.resolve()
++        with zipfile.ZipFile(archive) as zipped:
++            for member in zipped.infolist():
++                destination = (target / member.filename).resolve()
++                try:
++                    destination.relative_to(target_root)
++                except ValueError as exc:
++                    raise RuntimeError(
++                        f"zip member escapes extraction directory: {member.filename}"
++                    ) from exc
++            target.mkdir(parents=True, exist_ok=True)
++            zipped.extractall(target)
++
++
++def locate_b3_runner(input_dir: Path, *, extract_dir: Path | None = None) -> Path:
++    """Locate the frozen Phase B3 runner, extracting zip datasets if needed."""
++    extract_dir = extract_dir or KAGGLE_WORKING_DIR / "_unzipped"
++    matches = sorted(
++        input_dir.glob("**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py")
++    )
++    if not matches:
++        _safe_extract_archives(input_dir, extract_dir)
++        matches = sorted(
++            extract_dir.glob(
++                "**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py"
++            )
++        )
++    if len(matches) != 1:
++        raise RuntimeError(f"expected one frozen run_phase_b3.py, found {len(matches)}")
++    return matches[0]
++
++
++def load_b3_runner(path: Path):
++    spec = importlib.util.spec_from_file_location("_frozen_phase_b3_runner", path)
++    if spec is None or spec.loader is None:
++        raise ImportError(f"cannot load frozen B3 runner: {path}")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    if module.XGBOOST_PIN != XGBOOST_PIN:
++        raise RuntimeError(
++            f"B3.6 XGBoost pin {XGBOOST_PIN!r} differs from frozen B3 "
++            f"{module.XGBOOST_PIN!r}"
++        )
++    return module
++
++
++def _python_env(ctx: dict) -> dict[str, str]:
++    env = dict(os.environ)
++    env["PYTHONPATH"] = os.pathsep.join(
++        [
++            str(ctx["code"] / "src"),
++            str(ctx["code"] / "phase_b2_direct_fedxgb"),
++            str(ctx["code"] / "phase_b3_local_centralized_xgb"),
++            str(ctx["code"] / "phase_b35_multiseed_xgb"),
++            str(ctx["code"] / "phase_b36_fold_sensitivity"),
++        ]
++    )
++    env["TAXSYN_TABLES"] = str(
++        ctx["data"] / "taxsyn_release_v21" / "shard=000" / "tables"
++    )
++    return env
++
++
++def _pytest_summary(output: str) -> str:
++    lines = [line.strip() for line in output.splitlines() if line.strip()]
++    return next(
++        (line for line in reversed(lines) if "passed" in line or "failed" in line),
++        "no pytest summary",
++    )
++
++
++def _stage_env(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    return ctx["rb3"]._stage_env(ctx, log, timeout)
++
++
++def _stage_tests(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "-m",
++            "pytest",
++            "-q",
++            "phase_b36_fold_sensitivity/tests",
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, _pytest_summary(result.stdout)
++
++
++def _stage_data(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    return ctx["rb3"]._stage_data(ctx, log, timeout)
++
++
++def _stage_contract(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "phase_b2_direct_fedxgb/kaggle/preflight_contract.py",
++            "--config",
++            "phase_b2_direct_fedxgb/configs/b2_direct_state5_standard.yaml",
++            "--out",
++            str(ctx["out"] / "contract_check.json"),
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, f"preflight exited {result.returncode}"
++
++
++def _stage_smoke(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "kaggle_run/federated_checks.py",
++            "smoke",
++            "--out",
++            str(ctx["out"] / "smoke"),
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, f"smoke exited {result.returncode}"
++
++
++def _copy_fold_identity(ctx: dict, fold_dir: Path) -> None:
++    fold_dir.mkdir(parents=True, exist_ok=True)
++    for name in ("environment.json", "code_identity.json"):
++        shutil.copy2(ctx["out"] / name, fold_dir / name)
++
++
++def _stage_folds(ctx: dict, log: Path, _timeout: int) -> tuple[bool, str]:
++    """Run every selected fold seed and persist progress after each attempt."""
++    statuses: list[dict] = []
++    log.parent.mkdir(parents=True, exist_ok=True)
++    json_write = ctx.get("json_write") or ctx["rb1"]._json_write
++    tables = _python_env(ctx)["TAXSYN_TABLES"]
++    for fold_seed in ctx.get("fold_seeds", FOLD_SEEDS):
++        started = time.monotonic()
++        fold_dir = ctx["out"] / f"fold_seed_{fold_seed}"
++        fold_log = ctx["out"] / "logs" / f"fold_seed_{fold_seed}.log"
++        returncode = None
++        detail = ""
++        try:
++            result = ctx["rb1"]._run_logged(
++                [
++                    sys.executable,
++                    "phase_b36_fold_sensitivity/run_fold_seed.py",
++                    "--fold-seed",
++                    str(fold_seed),
++                    "--out",
++                    str(fold_dir),
++                    "--tables",
++                    tables,
++                    "--b36-config",
++                    "phase_b36_fold_sensitivity/configs/b36_fold_seeds.yaml",
++                ],
++                fold_log,
++                cwd=ctx["code"],
++                env=_python_env(ctx),
++                timeout=FOLD_SEED_TIMEOUT,
++            )
++            returncode = result.returncode
++            status = "PASS" if returncode == 0 else "FAIL"
++            detail = f"run_fold_seed exited {returncode}"
++        except Exception as exc:  # noqa: BLE001 - later fold seeds must still run
++            status = "FAIL"
++            detail = f"{type(exc).__name__}: {exc}"
++        try:
++            _copy_fold_identity(ctx, fold_dir)
++        except Exception as exc:  # noqa: BLE001 - record copy failure and continue
++            status = "FAIL"
++            detail += f"; identity copy failed: {type(exc).__name__}: {exc}"
++        statuses.append(
++            {
++                "fold_seed": fold_seed,
++                "status": status,
++                "seconds": round(time.monotonic() - started, 3),
++                "returncode": returncode,
++            }
++        )
++        json_write(ctx["out"] / "folds_status.json", statuses)
++    passed = bool(statuses) and all(item["status"] == "PASS" for item in statuses)
++    detail = "; ".join(
++        f"{item['fold_seed']}={item['status']} (rc={item['returncode']})"
++        for item in statuses
++    )
++    log.write_text(detail + "\n", encoding="utf-8")
++    return passed, detail
++
++
++STAGE_RUNNERS: dict[str, Callable[[dict, Path, int], tuple[bool, str]]] = {
++    "env": _stage_env,
++    "tests": _stage_tests,
++    "data": _stage_data,
++    "contract": _stage_contract,
++    "smoke": _stage_smoke,
++    "folds": _stage_folds,
++}
++
++
++def orchestrate(
++    stages: list[str],
++    out: Path,
++    context: dict,
++    runner: Callable[[str, dict, Path, int], tuple[bool, str]] | None = None,
++) -> tuple[list[dict], int]:
++    """Run ordered stages, persisting every pass/fail/skip decision."""
++    out.mkdir(parents=True, exist_ok=True)
++    logs = out / "logs"
++    logs.mkdir(exist_ok=True)
++    records: list[dict] = []
++    gated = False
++    runner = runner or (
++        lambda name, ctx, stage_log, timeout: STAGE_RUNNERS[name](
++            ctx, stage_log, timeout
++        )
++    )
++    json_write = context.get("json_write") or context.get("rb1")._json_write
++    for stage in stages:
++        started = time.monotonic()
++        if gated:
++            record = {
++                "stage": stage,
++                "status": "SKIPPED",
++                "seconds": 0.0,
++                "detail": "blocked by an earlier gate failure",
++            }
++        else:
++            try:
++                passed, detail = runner(
++                    stage, context, logs / f"{stage}.log", STAGE_TIMEOUTS[stage]
++                )
++                status = "PASS" if passed else "FAIL"
++            except Exception as exc:  # noqa: BLE001 - stage errors must be persisted
++                status, detail = "FAIL", f"{type(exc).__name__}: {exc}"
++            record = {
++                "stage": stage,
++                "status": status,
++                "seconds": round(time.monotonic() - started, 3),
++                "detail": detail,
++            }
++            if status == "FAIL" and stage in GATE_STAGES:
++                gated = True
++        records.append(record)
++        json_write(out / "stage_status.json", records)
++    failed = [
++        item["stage"]
++        for item in records
++        if item["status"] == "FAIL" and item["stage"] in MANDATORY_STAGES
++    ]
++    summary = {
++        "run_tag": RUN_TAG,
++        "status": "FAIL" if failed else "PASS",
++        "failed_mandatory": failed,
++        "stages": records,
++    }
++    json_write(out / "SUMMARY.json", summary)
++    print(json.dumps(summary, indent=2))
++    return records, int(bool(failed))
++
++
++def _ordered_stages(stages: list[str]) -> bool:
++    return stages == [stage for stage in VALID_STAGES if stage in stages]
++
++
++def _valid_fold_seeds(fold_seeds: list[int]) -> bool:
++    return (
++        bool(fold_seeds)
++        and len(fold_seeds) == len(set(fold_seeds))
++        and fold_seeds == [
++            seed for seed in PREDECLARED_FOLD_SEEDS if seed in fold_seeds
++        ]
++    )
++
++
++def main() -> int:
++    unknown = [stage for stage in STAGES if stage not in VALID_STAGES]
++    if unknown or not STAGES or not _ordered_stages(STAGES) or "folds" not in STAGES:
++        raise SystemExit(
++            f"configured stages must be an ordered subset of {VALID_STAGES} "
++            f"and include folds: {STAGES}"
++        )
++    if not _valid_fold_seeds(FOLD_SEEDS):
++        raise SystemExit(
++            f"configured fold seeds must be an ordered, non-empty subset of "
++            f"{PREDECLARED_FOLD_SEEDS}: {FOLD_SEEDS}"
++        )
++    out = KAGGLE_WORKING_DIR / f"b36_{RUN_TAG}"
++    rb1 = None
++    try:
++        b3_path = locate_b3_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb3 = load_b3_runner(b3_path)
++        b2_path = rb3.locate_b2_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb2 = rb3.load_b2_runner(b2_path)
++        b1_path = rb2.locate_b1_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb1 = rb2.load_b1_runner(b1_path)
++        source_code, data_root = rb1.discover_inputs(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        code = KAGGLE_WORKING_DIR / "code"
++        rb2._safe_replace_code(source_code, code, KAGGLE_WORKING_DIR)
++        identity_passed, identity_detail = rb2.verify_code_identity(
++            code, out / "code_identity.json"
++        )
++        if not identity_passed:
++            raise RuntimeError("code identity failed: " + identity_detail)
++        context = {
++            "out": out,
++            "code": code,
++            "data": data_root,
++            "rb1": rb1,
++            "rb2": rb2,
++            "rb3": rb3,
++            "fold_seeds": FOLD_SEEDS,
++            "identity_verified": True,
++        }
++        return orchestrate(STAGES, out, context)[1]
++    except Exception as exc:  # startup failures still receive compatible status files
++        out.mkdir(parents=True, exist_ok=True)
++        detail = f"{type(exc).__name__}: {exc}"
++        records = [
++            {
++                "stage": stage,
++                "status": "FAIL" if index == 0 else "SKIPPED",
++                "seconds": 0.0,
++                "detail": detail if index == 0 else "startup failed",
++            }
++            for index, stage in enumerate(STAGES)
++        ]
++        write = rb1._json_write if rb1 is not None else _fallback_json_write
++        write(out / "stage_status.json", records)
++        summary = {
++            "run_tag": RUN_TAG,
++            "status": "FAIL",
++            "failed_mandatory": [STAGES[0]],
++            "stages": records,
++        }
++        write(out / "SUMMARY.json", summary)
++        print(json.dumps(summary, indent=2))
++        return 1
++
++
++def _fallback_json_write(path: Path, value: object) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_suffix(path.suffix + ".tmp")
++    temporary.write_text(json.dumps(value, indent=2, sort_keys=True), encoding="utf-8")
++    temporary.replace(path)
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+
+apply patch
+patch: completed
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..85fdde27b1a725c8b2704bf6cfd866c57a64da81
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+@@ -0,0 +1,181 @@
++#!/usr/bin/env python3
++"""Build the private, code-only Kaggle dataset for Phase B3.6."""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import importlib.util
++import json
++import shutil
++from datetime import datetime, timezone
++from pathlib import Path
++
++
++CODE_ITEMS = (
++    "src",
++    "scripts",
++    "configs",
++    "tests",
++    "tools",
++    "kaggle_run",
++    "phase_b2_direct_fedxgb",
++    "phase_b3_local_centralized_xgb",
++    "phase_b35_multiseed_xgb",
++    "phase_b36_fold_sensitivity",
++    "pyproject.toml",
++)
++EXCLUDED_DIRS = {
++    "__pycache__",
++    ".pytest_cache",
++    "results",
++    "docs",
++    "upstream",
++    "provenance",
++    "output",
++    "outputs",
++    "dist",
++    "build",
++}
++GENERATED_FILES = {"CODE_SHA256.txt", "CODE_IDENTITY.json", "dataset-metadata.json"}
++
++
++def _load_b3_builder(fl_dir: Path):
++    path = (
++        fl_dir
++        / "phase_b3_local_centralized_xgb"
++        / "kaggle"
++        / "build_packages_b3.py"
++    )
++    if not path.is_file():
++        raise FileNotFoundError(f"frozen B3 package builder not found: {path}")
++    spec = importlib.util.spec_from_file_location("_phase_b3_build_packages", path)
++    if spec is None or spec.loader is None:
++        raise ImportError(f"cannot load frozen B3 package builder: {path}")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def _is_local_output_dir(name: str) -> bool:
++    lowered = name.lower()
++    return lowered in EXCLUDED_DIRS or lowered.startswith(
++        ("b1_", "b2_", "b3_", "b35_", "b36_", "run_")
++    )
++
++
++def _excluded(relative: Path, b1, *, is_dir: bool) -> bool:
++    directory_parts = relative.parts if is_dir else relative.parts[:-1]
++    return b1._excluded(relative) or any(
++        _is_local_output_dir(part) for part in directory_parts
++    )
++
++
++def _candidate_paths(fl_dir: Path) -> list[Path]:
++    found: list[Path] = []
++    for item in CODE_ITEMS:
++        source = fl_dir / item
++        if not source.exists():
++            continue
++        found.append(source)
++        if source.is_dir():
++            found.extend(source.rglob("*"))
++    return found
++
++
++def _copy_tree(
++    source: Path, target: Path, fl_dir: Path, output_root: Path, b1, b2
++) -> None:
++    for path in source.rglob("*"):
++        if b2._inside(path, output_root):
++            continue
++        relative_to_fl = path.relative_to(fl_dir)
++        if _excluded(relative_to_fl, b1, is_dir=path.is_dir()):
++            continue
++        destination = target / path.relative_to(source)
++        if path.is_dir():
++            destination.mkdir(parents=True, exist_ok=True)
++        elif path.is_file():
++            destination.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(path, destination)
++
++
++def build_package(fl_dir: Path, out: Path, user: str) -> Path:
++    fl_dir = fl_dir.resolve()
++    output_root = out.resolve()
++    if output_root == fl_dir:
++        raise ValueError("--out must not be the source fl directory")
++    if not (fl_dir / "pyproject.toml").is_file():
++        raise FileNotFoundError(f"missing package input: {fl_dir / 'pyproject.toml'}")
++    b3 = _load_b3_builder(fl_dir)
++    b2 = b3._load_b2_builder(fl_dir)
++    b1 = b2._load_b1_builder(fl_dir)
++    candidates = [
++        path for path in _candidate_paths(fl_dir) if not b2._inside(path, output_root)
++    ]
++    secret_paths = [
++        path for path in candidates if b1._secret_looking(path.relative_to(fl_dir))
++    ]
++    b1._scan_secrets(secret_paths)
++    git_commit = b2._git_value(fl_dir, "rev-parse", "HEAD")
++    git_branch = b2._git_value(fl_dir, "rev-parse", "--abbrev-ref", "HEAD")
++    git_dirty = b2._git_dirty(fl_dir)
++
++    code_out = output_root / "code"
++    if code_out.exists():
++        raise FileExistsError(f"output code directory already exists: {code_out}")
++    code_out.mkdir(parents=True)
++    for item in CODE_ITEMS:
++        source = fl_dir / item
++        if not source.exists():
++            continue
++        target = code_out / item
++        if source.is_dir():
++            target.mkdir(parents=True, exist_ok=True)
++            _copy_tree(source, target, fl_dir, output_root, b1, b2)
++        else:
++            shutil.copy2(source, target)
++
++    entries = b2._manifest_entries(code_out)
++    manifest_text = "".join(f"{digest} *./{name}\n" for name, digest in entries)
++    checksum_path = code_out / "CODE_SHA256.txt"
++    checksum_path.write_text(manifest_text, encoding="utf-8", newline="\n")
++    checksum_digest = hashlib.sha256(checksum_path.read_bytes()).hexdigest()
++    identity = {
++        "built_utc": datetime.now(timezone.utc).isoformat(),
++        "git_commit": git_commit,
++        "git_branch": git_branch,
++        "git_dirty": git_dirty,
++        "file_count": len(entries),
++        "code_sha256_digest": checksum_digest,
++    }
++    (code_out / "CODE_IDENTITY.json").write_text(
++        json.dumps(identity, indent=2), encoding="utf-8"
++    )
++    metadata = {
++        "title": "tax-fraud-foldseed-phase-b36-code",
++        "id": f"{user}/tax-fraud-foldseed-phase-b36-code",
++        "licenses": [{"name": "other"}],
++        "isPrivate": True,
++    }
++    (code_out / "dataset-metadata.json").write_text(
++        json.dumps(metadata, indent=2), encoding="utf-8"
++    )
++    byte_size = sum(path.stat().st_size for path in code_out.rglob("*") if path.is_file())
++    print(f"files: {len(entries)}")
++    print(f"bytes: {byte_size}")
++    return code_out
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--fl-dir", default="fl", type=Path)
++    parser.add_argument("--out", required=True, type=Path)
++    parser.add_argument("--user", required=True)
++    args = parser.parse_args(argv)
++    build_package(args.fl_dir, args.out, args.user)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..96f2a8124937ca2aa77a8e38b9018ae6a5060c97
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++"""Render the private Kaggle kernel for the Phase B3.6 fold-seed run."""
++
++from __future__ import annotations
++
++import argparse
++import ast
++import json
++import re
++from pathlib import Path
++
++
++VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "folds")
++PREDECLARED_FOLD_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
++
++
++def render_script(
++    source: str, run_tag: str, stages: list[str], fold_seeds: list[int]
++) -> str:
++    replacements = {
++        "RUN_TAG": repr(run_tag),
++        "STAGES": repr(stages),
++        "FOLD_SEEDS": repr(fold_seeds),
++    }
++    rendered = source
++    for name, value in replacements.items():
++        rendered, count = re.subn(
++            rf"(?m)^{name}\s*=.*$", f"{name} = {value}", rendered, count=1
++        )
++        if count != 1:
++            raise ValueError(f"could not uniquely replace {name}")
++    ast.parse(rendered)
++    return rendered
++
++
++def kernel_metadata(user: str) -> dict:
++    return {
++        "id": f"{user}/foldseed-phase-b36-run",
++        "title": "foldseed-phase-b36-run",
++        "code_file": "run_phase_b36.py",
++        "language": "python",
++        "kernel_type": "script",
++        "is_private": True,
++        "enable_gpu": False,
++        "enable_internet": True,
++        "dataset_sources": [
++            f"{user}/tax-fraud-foldseed-phase-b36-code",
++            f"{user}/tax-fraud-v21-phase-b1-data",
++        ],
++        "competition_sources": [],
++        "kernel_sources": [],
++    }
++
++
++def _validate_stages(stages: list[str]) -> None:
++    unknown = [stage for stage in stages if stage not in VALID_STAGES]
++    ordered = [stage for stage in VALID_STAGES if stage in stages]
++    if unknown or not stages or stages != ordered or "folds" not in stages:
++        raise ValueError(
++            f"stages must be an ordered subset of {VALID_STAGES} and include folds: "
++            f"{stages}"
++        )
++
++
++def _validate_fold_seeds(fold_seeds: list[int]) -> None:
++    ordered = [seed for seed in PREDECLARED_FOLD_SEEDS if seed in fold_seeds]
++    if (
++        not fold_seeds
++        or len(fold_seeds) != len(set(fold_seeds))
++        or fold_seeds != ordered
++    ):
++        raise ValueError(
++            "fold seeds must be an ordered, non-empty subset of "
++            f"{PREDECLARED_FOLD_SEEDS}: {fold_seeds}"
++        )
++
++
++def build_kernel(
++    user: str, tag: str, out: Path, stages: list[str], fold_seeds: list[int]
++) -> None:
++    _validate_stages(stages)
++    _validate_fold_seeds(fold_seeds)
++    source = Path(__file__).with_name("run_phase_b36.py").read_text(encoding="utf-8")
++    out.mkdir(parents=True, exist_ok=True)
++    (out / "run_phase_b36.py").write_text(
++        render_script(source, tag, stages, fold_seeds), encoding="utf-8"
++    )
++    (out / "kernel-metadata.json").write_text(
++        json.dumps(kernel_metadata(user), indent=2), encoding="utf-8"
++    )
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--user", required=True)
++    parser.add_argument("--tag", required=True)
++    parser.add_argument("--out", required=True, type=Path)
++    parser.add_argument("--stages", default=",".join(VALID_STAGES))
++    parser.add_argument(
++        "--seeds", default=",".join(str(seed) for seed in PREDECLARED_FOLD_SEEDS)
++    )
++    args = parser.parse_args(argv)
++    stages = [item.strip() for item in args.stages.split(",") if item.strip()]
++    try:
++        fold_seeds = [
++            int(item.strip()) for item in args.seeds.split(",") if item.strip()
++        ]
++    except ValueError as exc:
++        parser.error(f"--seeds must be comma-separated integers: {exc}")
++    build_kernel(args.user, args.tag, args.out, stages, fold_seeds)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c13af7210961052c347000a905176309d4b6c5a
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+@@ -0,0 +1,406 @@
++#!/usr/bin/env python3
++"""Run the Phase B3.6 fold-seed sensitivity experiment on Kaggle."""
++
++from __future__ import annotations
++
++import importlib.util
++import json
++import os
++import shutil
++import sys
++import time
++import zipfile
++from pathlib import Path
++from typing import Callable
++
++
++RUN_TAG = "default"
++STAGES = ["env", "tests", "data", "contract", "smoke", "folds"]
++FOLD_SEEDS = [20260819, 20260820, 20260821, 20260822, 20260823]
++
++XGBOOST_PIN = "xgboost==3.1.2"
++PREDECLARED_FOLD_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
++KAGGLE_INPUT_DIR = Path(os.environ.get("KAGGLE_INPUT_DIR", "/kaggle/input"))
++KAGGLE_WORKING_DIR = Path(os.environ.get("KAGGLE_WORKING_DIR", "/kaggle/working"))
++VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "folds")
++MANDATORY_STAGES = set(VALID_STAGES)
++GATE_STAGES = {"env", "tests", "data", "contract", "smoke"}
++STAGE_TIMEOUTS = {
++    "env": 900,
++    "tests": 1200,
++    "data": 900,
++    "contract": 1800,
++    "smoke": 600,
++    "folds": 10800 * len(PREDECLARED_FOLD_SEEDS),
++}
++FOLD_SEED_TIMEOUT = 10800
++
++
++def _safe_extract_archives(input_dir: Path, extract_dir: Path) -> None:
++    """Extract mounted zip datasets with the frozen runners' traversal guard."""
++    for archive in sorted(input_dir.glob("**/*.zip")):
++        target = extract_dir / archive.stem
++        target_root = target.resolve()
++        with zipfile.ZipFile(archive) as zipped:
++            for member in zipped.infolist():
++                destination = (target / member.filename).resolve()
++                try:
++                    destination.relative_to(target_root)
++                except ValueError as exc:
++                    raise RuntimeError(
++                        f"zip member escapes extraction directory: {member.filename}"
++                    ) from exc
++            target.mkdir(parents=True, exist_ok=True)
++            zipped.extractall(target)
++
++
++def locate_b3_runner(input_dir: Path, *, extract_dir: Path | None = None) -> Path:
++    """Locate the frozen Phase B3 runner, extracting zip datasets if needed."""
++    extract_dir = extract_dir or KAGGLE_WORKING_DIR / "_unzipped"
++    matches = sorted(
++        input_dir.glob("**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py")
++    )
++    if not matches:
++        _safe_extract_archives(input_dir, extract_dir)
++        matches = sorted(
++            extract_dir.glob(
++                "**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py"
++            )
++        )
++    if len(matches) != 1:
++        raise RuntimeError(f"expected one frozen run_phase_b3.py, found {len(matches)}")
++    return matches[0]
++
++
++def load_b3_runner(path: Path):
++    spec = importlib.util.spec_from_file_location("_frozen_phase_b3_runner", path)
++    if spec is None or spec.loader is None:
++        raise ImportError(f"cannot load frozen B3 runner: {path}")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    if module.XGBOOST_PIN != XGBOOST_PIN:
++        raise RuntimeError(
++            f"B3.6 XGBoost pin {XGBOOST_PIN!r} differs from frozen B3 "
++            f"{module.XGBOOST_PIN!r}"
++        )
++    return module
++
++
++def _python_env(ctx: dict) -> dict[str, str]:
++    env = dict(os.environ)
++    env["PYTHONPATH"] = os.pathsep.join(
++        [
++            str(ctx["code"] / "src"),
++            str(ctx["code"] / "phase_b2_direct_fedxgb"),
++            str(ctx["code"] / "phase_b3_local_centralized_xgb"),
++            str(ctx["code"] / "phase_b35_multiseed_xgb"),
++            str(ctx["code"] / "phase_b36_fold_sensitivity"),
++        ]
++    )
++    env["TAXSYN_TABLES"] = str(
++        ctx["data"] / "taxsyn_release_v21" / "shard=000" / "tables"
++    )
++    return env
++
++
++def _pytest_summary(output: str) -> str:
++    lines = [line.strip() for line in output.splitlines() if line.strip()]
++    return next(
++        (line for line in reversed(lines) if "passed" in line or "failed" in line),
++        "no pytest summary",
++    )
++
++
++def _stage_env(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    return ctx["rb3"]._stage_env(ctx, log, timeout)
++
++
++def _stage_tests(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "-m",
++            "pytest",
++            "-q",
++            "phase_b36_fold_sensitivity/tests",
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, _pytest_summary(result.stdout)
++
++
++def _stage_data(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    return ctx["rb3"]._stage_data(ctx, log, timeout)
++
++
++def _stage_contract(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "phase_b2_direct_fedxgb/kaggle/preflight_contract.py",
++            "--config",
++            "phase_b2_direct_fedxgb/configs/b2_direct_state5_standard.yaml",
++            "--out",
++            str(ctx["out"] / "contract_check.json"),
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, f"preflight exited {result.returncode}"
++
++
++def _stage_smoke(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "kaggle_run/federated_checks.py",
++            "smoke",
++            "--out",
++            str(ctx["out"] / "smoke"),
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, f"smoke exited {result.returncode}"
++
++
++def _copy_fold_identity(ctx: dict, fold_dir: Path) -> None:
++    fold_dir.mkdir(parents=True, exist_ok=True)
++    for name in ("environment.json", "code_identity.json"):
++        shutil.copy2(ctx["out"] / name, fold_dir / name)
++
++
++def _stage_folds(ctx: dict, log: Path, _timeout: int) -> tuple[bool, str]:
++    """Run every selected fold seed and persist progress after each attempt."""
++    statuses: list[dict] = []
++    log.parent.mkdir(parents=True, exist_ok=True)
++    json_write = ctx.get("json_write") or ctx["rb1"]._json_write
++    tables = _python_env(ctx)["TAXSYN_TABLES"]
++    for fold_seed in ctx.get("fold_seeds", FOLD_SEEDS):
++        started = time.monotonic()
++        fold_dir = ctx["out"] / f"fold_seed_{fold_seed}"
++        fold_log = ctx["out"] / "logs" / f"fold_seed_{fold_seed}.log"
++        returncode = None
++        detail = ""
++        try:
++            result = ctx["rb1"]._run_logged(
++                [
++                    sys.executable,
++                    "phase_b36_fold_sensitivity/run_fold_seed.py",
++                    "--fold-seed",
++                    str(fold_seed),
++                    "--out",
++                    str(fold_dir),
++                    "--tables",
++                    tables,
++                    "--b36-config",
++                    "phase_b36_fold_sensitivity/configs/b36_fold_seeds.yaml",
++                ],
++                fold_log,
++                cwd=ctx["code"],
++                env=_python_env(ctx),
++                timeout=FOLD_SEED_TIMEOUT,
++            )
++            returncode = result.returncode
++            status = "PASS" if returncode == 0 else "FAIL"
++            detail = f"run_fold_seed exited {returncode}"
++        except Exception as exc:  # noqa: BLE001 - later fold seeds must still run
++            status = "FAIL"
++            detail = f"{type(exc).__name__}: {exc}"
++        try:
++            _copy_fold_identity(ctx, fold_dir)
++        except Exception as exc:  # noqa: BLE001 - record copy failure and continue
++            status = "FAIL"
++            detail += f"; identity copy failed: {type(exc).__name__}: {exc}"
++        statuses.append(
++            {
++                "fold_seed": fold_seed,
++                "status": status,
++                "seconds": round(time.monotonic() - started, 3),
++                "returncode": returncode,
++            }
++        )
++        json_write(ctx["out"] / "folds_status.json", statuses)
++    passed = bool(statuses) and all(item["status"] == "PASS" for item in statuses)
++    detail = "; ".join(
++        f"{item['fold_seed']}={item['status']} (rc={item['returncode']})"
++        for item in statuses
++    )
++    log.write_text(detail + "\n", encoding="utf-8")
++    return passed, detail
++
++
++STAGE_RUNNERS: dict[str, Callable[[dict, Path, int], tuple[bool, str]]] = {
++    "env": _stage_env,
++    "tests": _stage_tests,
++    "data": _stage_data,
++    "contract": _stage_contract,
++    "smoke": _stage_smoke,
++    "folds": _stage_folds,
++}
++
++
++def orchestrate(
++    stages: list[str],
++    out: Path,
++    context: dict,
++    runner: Callable[[str, dict, Path, int], tuple[bool, str]] | None = None,
++) -> tuple[list[dict], int]:
++    """Run ordered stages, persisting every pass/fail/skip decision."""
++    out.mkdir(parents=True, exist_ok=True)
++    logs = out / "logs"
++    logs.mkdir(exist_ok=True)
++    records: list[dict] = []
++    gated = False
++    runner = runner or (
++        lambda name, ctx, stage_log, timeout: STAGE_RUNNERS[name](
++            ctx, stage_log, timeout
++        )
++    )
++    json_write = context.get("json_write") or context.get("rb1")._json_write
++    for stage in stages:
++        started = time.monotonic()
++        if gated:
++            record = {
++                "stage": stage,
++                "status": "SKIPPED",
++                "seconds": 0.0,
++                "detail": "blocked by an earlier gate failure",
++            }
++        else:
++            try:
++                passed, detail = runner(
++                    stage, context, logs / f"{stage}.log", STAGE_TIMEOUTS[stage]
++                )
++                status = "PASS" if passed else "FAIL"
++            except Exception as exc:  # noqa: BLE001 - stage errors must be persisted
++                status, detail = "FAIL", f"{type(exc).__name__}: {exc}"
++            record = {
++                "stage": stage,
++                "status": status,
++                "seconds": round(time.monotonic() - started, 3),
++                "detail": detail,
++            }
++            if status == "FAIL" and stage in GATE_STAGES:
++                gated = True
++        records.append(record)
++        json_write(out / "stage_status.json", records)
++    failed = [
++        item["stage"]
++        for item in records
++        if item["status"] == "FAIL" and item["stage"] in MANDATORY_STAGES
++    ]
++    summary = {
++        "run_tag": RUN_TAG,
++        "status": "FAIL" if failed else "PASS",
++        "failed_mandatory": failed,
++        "stages": records,
++    }
++    json_write(out / "SUMMARY.json", summary)
++    print(json.dumps(summary, indent=2))
++    return records, int(bool(failed))
++
++
++def _ordered_stages(stages: list[str]) -> bool:
++    return stages == [stage for stage in VALID_STAGES if stage in stages]
++
++
++def _valid_fold_seeds(fold_seeds: list[int]) -> bool:
++    return (
++        bool(fold_seeds)
++        and len(fold_seeds) == len(set(fold_seeds))
++        and fold_seeds == [
++            seed for seed in PREDECLARED_FOLD_SEEDS if seed in fold_seeds
++        ]
++    )
++
++
++def main() -> int:
++    unknown = [stage for stage in STAGES if stage not in VALID_STAGES]
++    if unknown or not STAGES or not _ordered_stages(STAGES) or "folds" not in STAGES:
++        raise SystemExit(
++            f"configured stages must be an ordered subset of {VALID_STAGES} "
++            f"and include folds: {STAGES}"
++        )
++    if not _valid_fold_seeds(FOLD_SEEDS):
++        raise SystemExit(
++            f"configured fold seeds must be an ordered, non-empty subset of "
++            f"{PREDECLARED_FOLD_SEEDS}: {FOLD_SEEDS}"
++        )
++    out = KAGGLE_WORKING_DIR / f"b36_{RUN_TAG}"
++    rb1 = None
++    try:
++        b3_path = locate_b3_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb3 = load_b3_runner(b3_path)
++        b2_path = rb3.locate_b2_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb2 = rb3.load_b2_runner(b2_path)
++        b1_path = rb2.locate_b1_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb1 = rb2.load_b1_runner(b1_path)
++        source_code, data_root = rb1.discover_inputs(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        code = KAGGLE_WORKING_DIR / "code"
++        rb2._safe_replace_code(source_code, code, KAGGLE_WORKING_DIR)
++        identity_passed, identity_detail = rb2.verify_code_identity(
++            code, out / "code_identity.json"
++        )
++        if not identity_passed:
++            raise RuntimeError("code identity failed: " + identity_detail)
++        context = {
++            "out": out,
++            "code": code,
++            "data": data_root,
++            "rb1": rb1,
++            "rb2": rb2,
++            "rb3": rb3,
++            "fold_seeds": FOLD_SEEDS,
++            "identity_verified": True,
++        }
++        return orchestrate(STAGES, out, context)[1]
++    except Exception as exc:  # startup failures still receive compatible status files
++        out.mkdir(parents=True, exist_ok=True)
++        detail = f"{type(exc).__name__}: {exc}"
++        records = [
++            {
++                "stage": stage,
++                "status": "FAIL" if index == 0 else "SKIPPED",
++                "seconds": 0.0,
++                "detail": detail if index == 0 else "startup failed",
++            }
++            for index, stage in enumerate(STAGES)
++        ]
++        write = rb1._json_write if rb1 is not None else _fallback_json_write
++        write(out / "stage_status.json", records)
++        summary = {
++            "run_tag": RUN_TAG,
++            "status": "FAIL",
++            "failed_mandatory": [STAGES[0]],
++            "stages": records,
++        }
++        write(out / "SUMMARY.json", summary)
++        print(json.dumps(summary, indent=2))
++        return 1
++
++
++def _fallback_json_write(path: Path, value: object) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_suffix(path.suffix + ".tmp")
++    temporary.write_text(json.dumps(value, indent=2, sort_keys=True), encoding="utf-8")
++    temporary.replace(path)
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py b/fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..98ae81e850a63eb7c4129988f849e409d9a51d4c
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py
+@@ -0,0 +1,315 @@
++from __future__ import annotations
++
++import ast
++import hashlib
++import importlib.util
++import json
++import os
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++
++FL_ROOT = Path(__file__).resolve().parents[2]
++KAGGLE_DIR = FL_ROOT / "phase_b36_fold_sensitivity" / "kaggle"
++
++
++def _load(name: str):
++    path = KAGGLE_DIR / f"{name}.py"
++    spec = importlib.util.spec_from_file_location(f"_b36_test_{name}", path)
++    assert spec is not None and spec.loader is not None
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++build_packages_b36 = _load("build_packages_b36")
++make_kernel_b36 = _load("make_kernel_b36")
++run_phase_b36 = _load("run_phase_b36")
++
++
++def _json_write(path: Path, value: object) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(value), encoding="utf-8")
++
++
++def test_b3_runner_is_discovered_and_loaded_by_file_path(tmp_path):
++    mounted = (
++        tmp_path
++        / "input"
++        / "code"
++        / "phase_b3_local_centralized_xgb"
++        / "kaggle"
++    )
++    mounted.mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "phase_b3_local_centralized_xgb" / "kaggle" / "run_phase_b3.py",
++        mounted / "run_phase_b3.py",
++    )
++    found = run_phase_b36.locate_b3_runner(
++        tmp_path / "input", extract_dir=tmp_path / "zip"
++    )
++    assert found == mounted / "run_phase_b3.py"
++    assert run_phase_b36.load_b3_runner(found).XGBOOST_PIN == "xgboost==3.1.2"
++
++
++@pytest.mark.parametrize("failed_gate", ["contract", "smoke"])
++def test_gate_failure_skips_folds_and_writes_status(tmp_path, failed_gate):
++    called = []
++
++    def runner(stage, _context, _log, _timeout):
++        called.append(stage)
++        return stage != failed_gate, stage
++
++    stages = (
++        [failed_gate, "smoke", "folds"]
++        if failed_gate == "contract"
++        else ["smoke", "folds"]
++    )
++    records, exit_code = run_phase_b36.orchestrate(
++        stages, tmp_path, {"json_write": _json_write}, runner=runner
++    )
++    assert exit_code == 1
++    assert called == [failed_gate]
++    assert records[-1]["status"] == "SKIPPED"
++    assert (tmp_path / "stage_status.json").is_file()
++    assert (tmp_path / "SUMMARY.json").is_file()
++
++
++def test_fold_stage_attempts_all_and_persists_after_each(tmp_path):
++    out = tmp_path / "out"
++    out.mkdir()
++    (out / "environment.json").write_text("{}", encoding="utf-8")
++    (out / "code_identity.json").write_text("{}", encoding="utf-8")
++    calls = []
++    writes = []
++
++    def run_logged(command, log, **kwargs):
++        fold_seed = int(command[command.index("--fold-seed") + 1])
++        calls.append((fold_seed, kwargs["timeout"], log, command))
++        return SimpleNamespace(
++            returncode=7 if fold_seed == 20260820 else 0, stdout=""
++        )
++
++    def tracked_write(path, value):
++        writes.append((path.name, json.loads(json.dumps(value))))
++        _json_write(path, value)
++
++    ctx = {
++        "out": out,
++        "code": tmp_path / "code",
++        "data": tmp_path / "data",
++        "rb1": SimpleNamespace(_run_logged=run_logged),
++        "json_write": tracked_write,
++        "fold_seeds": [20260819, 20260820, 20260821],
++    }
++    passed, detail = run_phase_b36._stage_folds(
++        ctx, out / "logs" / "folds.log", 999999
++    )
++    assert passed is False
++    assert [item[0] for item in calls] == [20260819, 20260820, 20260821]
++    assert all(item[1] == 10800 for item in calls)
++    for fold_seed, _timeout, _log, command in calls:
++        assert command[1:3] == [
++            "phase_b36_fold_sensitivity/run_fold_seed.py",
++            "--fold-seed",
++        ]
++        assert command[command.index("--out") + 1] == str(
++            out / f"fold_seed_{fold_seed}"
++        )
++        assert command[command.index("--b36-config") + 1] == (
++            "phase_b36_fold_sensitivity/configs/b36_fold_seeds.yaml"
++        )
++    fold_writes = [value for name, value in writes if name == "folds_status.json"]
++    assert [len(value) for value in fold_writes] == [1, 2, 3]
++    assert [item["status"] for item in fold_writes[-1]] == [
++        "PASS",
++        "FAIL",
++        "PASS",
++    ]
++    assert "20260820=FAIL" in detail
++    for fold_seed in ctx["fold_seeds"]:
++        assert (out / f"fold_seed_{fold_seed}" / "environment.json").is_file()
++        assert (out / f"fold_seed_{fold_seed}" / "code_identity.json").is_file()
++
++
++@pytest.mark.parametrize(
++    "fold_seeds",
++    [[], [20260820, 20260819], [20260819, 20260819], [20260818]],
++)
++def test_make_kernel_rejects_invalid_fold_seed_subsets(tmp_path, fold_seeds):
++    with pytest.raises(ValueError, match="fold seeds"):
++        make_kernel_b36.build_kernel(
++            "alice", "tag-1", tmp_path, ["folds"], fold_seeds
++        )
++
++
++def test_make_kernel_metadata_render_idempotence_and_fold_seed_substitution(tmp_path):
++    stages = ["env", "contract", "smoke", "folds"]
++    fold_seeds = [20260819, 20260822]
++    make_kernel_b36.build_kernel("alice", "tag-1", tmp_path, stages, fold_seeds)
++    first = (tmp_path / "run_phase_b36.py").read_text(encoding="utf-8")
++    make_kernel_b36.build_kernel("alice", "tag-1", tmp_path, stages, fold_seeds)
++    assert (tmp_path / "run_phase_b36.py").read_text(encoding="utf-8") == first
++    tree = ast.parse(first)
++    assignments = {
++        node.targets[0].id: ast.literal_eval(node.value)
++        for node in tree.body
++        if isinstance(node, ast.Assign)
++        and len(node.targets) == 1
++        and isinstance(node.targets[0], ast.Name)
++        and node.targets[0].id in {"RUN_TAG", "STAGES", "FOLD_SEEDS"}
++    }
++    assert assignments == {
++        "RUN_TAG": "tag-1",
++        "STAGES": stages,
++        "FOLD_SEEDS": fold_seeds,
++    }
++    metadata = json.loads(
++        (tmp_path / "kernel-metadata.json").read_text(encoding="utf-8")
++    )
++    assert metadata["id"] == "alice/foldseed-phase-b36-run"
++    assert metadata["title"] == "foldseed-phase-b36-run"
++    assert metadata["code_file"] == "run_phase_b36.py"
++    assert metadata["is_private"] is True
++    assert metadata["enable_internet"] is True
++    assert metadata["enable_gpu"] is False
++    assert metadata["dataset_sources"] == [
++        "alice/tax-fraud-foldseed-phase-b36-code",
++        "alice/tax-fraud-v21-phase-b1-data",
++    ]
++
++
++def _fake_fl(root: Path) -> Path:
++    fl = root / "fl"
++    (fl / "kaggle_run").mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "kaggle_run" / "build_packages.py",
++        fl / "kaggle_run" / "build_packages.py",
++    )
++    b2_kaggle = fl / "phase_b2_direct_fedxgb" / "kaggle"
++    b2_kaggle.mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "phase_b2_direct_fedxgb" / "kaggle" / "build_packages_b2.py",
++        b2_kaggle / "build_packages_b2.py",
++    )
++    (fl / "phase_b2_direct_fedxgb" / "keep.py").write_text(
++        "KEEP_B2 = True\n", encoding="utf-8"
++    )
++    (fl / "phase_b2_direct_fedxgb" / "provenance").mkdir()
++    (fl / "phase_b2_direct_fedxgb" / "provenance" / "old.txt").write_text(
++        "x", encoding="utf-8"
++    )
++    b3_kaggle = fl / "phase_b3_local_centralized_xgb" / "kaggle"
++    b3_kaggle.mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "phase_b3_local_centralized_xgb" / "kaggle" / "build_packages_b3.py",
++        b3_kaggle / "build_packages_b3.py",
++    )
++    (fl / "phase_b3_local_centralized_xgb" / "keep.py").write_text(
++        "KEEP_B3 = True\n", encoding="utf-8"
++    )
++    (fl / "src" / "pkg").mkdir(parents=True)
++    (fl / "src" / "pkg" / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
++    (fl / "src" / "pkg" / "__pycache__").mkdir()
++    (fl / "src" / "pkg" / "__pycache__" / "module.pyc").write_bytes(b"excluded")
++    b35 = fl / "phase_b35_multiseed_xgb"
++    b35.mkdir()
++    (b35 / "keep.py").write_text("KEEP_B35 = True\n", encoding="utf-8")
++    b36 = fl / "phase_b36_fold_sensitivity"
++    (b36 / "provenance").mkdir(parents=True)
++    (b36 / "keep.py").write_text("KEEP_B36 = True\n", encoding="utf-8")
++    (b36 / "provenance" / "notes.txt").write_text("x", encoding="utf-8")
++    (b36 / "b36_local_output").mkdir()
++    (b36 / "b36_local_output" / "result.json").write_text("{}", encoding="utf-8")
++    (fl / "pyproject.toml").write_text("[build-system]\n", encoding="utf-8")
++    return fl
++
++
++def test_build_package_exclusions_checksums_identity_and_metadata(tmp_path):
++    fl = _fake_fl(tmp_path / "source")
++    code = build_packages_b36.build_package(fl, tmp_path / "package", "alice")
++    assert not any(path.name == "__pycache__" for path in code.rglob("*"))
++    assert not (code / "phase_b2_direct_fedxgb" / "provenance").exists()
++    assert not (code / "phase_b36_fold_sensitivity" / "provenance").exists()
++    assert not (
++        code / "phase_b36_fold_sensitivity" / "b36_local_output"
++    ).exists()
++    for phase in (
++        "phase_b2_direct_fedxgb",
++        "phase_b3_local_centralized_xgb",
++        "phase_b35_multiseed_xgb",
++        "phase_b36_fold_sensitivity",
++    ):
++        assert (code / phase / "keep.py").is_file()
++    lines = (code / "CODE_SHA256.txt").read_text(encoding="utf-8").splitlines()
++    covered = set()
++    for line in lines:
++        digest, name = line.split(" *./", 1)
++        covered.add(name)
++        assert hashlib.sha256((code / name).read_bytes()).hexdigest() == digest
++    actual = {
++        path.relative_to(code).as_posix()
++        for path in code.rglob("*")
++        if path.is_file()
++        and path.relative_to(code).as_posix() not in build_packages_b36.GENERATED_FILES
++    }
++    assert covered == actual
++    identity = json.loads((code / "CODE_IDENTITY.json").read_text(encoding="utf-8"))
++    assert set(identity) == {
++        "built_utc",
++        "git_commit",
++        "git_branch",
++        "git_dirty",
++        "file_count",
++        "code_sha256_digest",
++    }
++    assert identity["file_count"] == len(lines)
++    assert identity["code_sha256_digest"] == hashlib.sha256(
++        (code / "CODE_SHA256.txt").read_bytes()
++    ).hexdigest()
++    metadata = json.loads(
++        (code / "dataset-metadata.json").read_text(encoding="utf-8")
++    )
++    assert metadata["id"] == "alice/tax-fraud-foldseed-phase-b36-code"
++    assert metadata["isPrivate"] is True
++
++
++def test_build_package_refuses_secret_looking_filename(tmp_path):
++    fl = _fake_fl(tmp_path / "source")
++    (fl / "src" / "kaggle.json").write_text("{}", encoding="utf-8")
++    with pytest.raises(ValueError, match="secret-looking"):
++        build_packages_b36.build_package(fl, tmp_path / "package", "alice")
++
++
++def test_modules_import_cleanly():
++    for module in (build_packages_b36, make_kernel_b36, run_phase_b36):
++        assert module is not None
++    env = dict(os.environ)
++    env["PYTHONPATH"] = os.pathsep.join(
++        [
++            str(FL_ROOT / "src"),
++            str(FL_ROOT / "phase_b2_direct_fedxgb"),
++            str(FL_ROOT / "phase_b3_local_centralized_xgb"),
++            str(FL_ROOT / "phase_b35_multiseed_xgb"),
++            str(FL_ROOT / "phase_b36_fold_sensitivity"),
++            str(KAGGLE_DIR),
++        ]
++    )
++    result = subprocess.run(
++        [
++            sys.executable,
++            "-c",
++            "import run_phase_b36, make_kernel_b36, build_packages_b36",
++        ],
++        cwd=KAGGLE_DIR,
++        env=env,
++        text=True,
++        capture_output=True,
++        check=False,
++    )
++    assert result.returncode == 0, result.stderr
+
+codex
+The four requested files are now in place. The runner uses `folds` as the terminal stage, persists each fold-seed attempt independently, copies identity files into each `fold_seed_<S>` directory, and continues after failures. I’m doing a non-test static review now, including checking for stale B3.5 seed naming and confirming no existing tracked file was altered by this task.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$paths = @('"'fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py','fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py','fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py','fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py'); "'$env:PYTHONDONTWRITEBYTECODE='"'1'; @'
+import ast
+from pathlib import Path
+paths = [
+    Path('fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py'),
+    Path('fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py'),
+    Path('fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py'),
+    Path('fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py'),
+]
+for path in paths:
+    ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+    print(f'AST OK {path}')
+'@ | python -; Write-Output '===== stale-name scan ====='; Select-String -Path "'$paths -Pattern '"'run_phase_b35|build_packages_b35|make_kernel_b35|multiseed-phase-b35|seeds_status|seed_[{]|_stage_seeds|\\bSEEDS\\b' -CaseSensitive:"'$false; Write-Output '"'===== requested files ====='; Get-Item -LiteralPath "'$paths | Select-Object FullName,Length,LastWriteTime; Write-Output '"'===== tracked status (requested paths) ====='; git status --short -- "'$paths' in D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework
+ succeeded in 562ms:
+AST OK fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py
+AST OK fl\phase_b36_fold_sensitivity\kaggle\build_packages_b36.py
+AST OK fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py
+AST OK fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py
+===== stale-name scan =====
+
+fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py:188:        fold_dir = ctx["out"] / f"fold_seed_{fold_seed}"
+fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py:189:        fold_log = ctx["out"] / "logs" / 
+f"fold_seed_{fold_seed}.log"
+fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py:214:        except Exception as exc:  # noqa: BLE001 - later 
+fold seeds must still run
+fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py:334:            f"configured fold seeds must be an ordered, 
+non-empty subset of "
+fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py:73:            "fold seeds must be an ordered, non-empty 
+subset of "
+fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py:100:        "--seeds", default=",".join(str(seed) for seed in 
+PREDECLARED_FOLD_SEEDS)
+fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py:106:            int(item.strip()) for item in 
+args.seeds.split(",") if item.strip()
+fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py:109:        parser.error(f"--seeds must be comma-separated 
+integers: {exc}")
+fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py:122:            out / f"fold_seed_{fold_seed}"
+fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py:136:        assert (out / f"fold_seed_{fold_seed}" / 
+"environment.json").is_file()
+fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py:137:        assert (out / f"fold_seed_{fold_seed}" / 
+"code_identity.json").is_file()
+fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py:145:    with pytest.raises(ValueError, match="fold seeds"):
+===== requested files =====
+
+FullName      : D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\run_phas
+                e_b36.py
+Length        : 14160
+LastWriteTime : 10/24/2026 1:15:11 AM
+
+
+FullName      : D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\build_pa
+                ckages_b36.py
+Length        : 5810
+LastWriteTime : 10/24/2026 1:15:13 AM
+
+
+FullName      : D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\make_ker
+                nel_b36.py
+Length        : 3769
+LastWriteTime : 10/24/2026 1:15:15 AM
+
+
+FullName      : D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\tests\test_kagg
+                le_b36.py
+Length        : 11335
+LastWriteTime : 10/24/2026 1:15:45 AM
+
+===== tracked status (requested paths) =====
+?? fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+?? fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+?? fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+?? fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py
+
+
+
+apply patch
+patch: completed
+D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..85fdde27b1a725c8b2704bf6cfd866c57a64da81
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+@@ -0,0 +1,181 @@
++#!/usr/bin/env python3
++"""Build the private, code-only Kaggle dataset for Phase B3.6."""
++
++from __future__ import annotations
++
++import argparse
++import hashlib
++import importlib.util
++import json
++import shutil
++from datetime import datetime, timezone
++from pathlib import Path
++
++
++CODE_ITEMS = (
++    "src",
++    "scripts",
++    "configs",
++    "tests",
++    "tools",
++    "kaggle_run",
++    "phase_b2_direct_fedxgb",
++    "phase_b3_local_centralized_xgb",
++    "phase_b35_multiseed_xgb",
++    "phase_b36_fold_sensitivity",
++    "pyproject.toml",
++)
++EXCLUDED_DIRS = {
++    "__pycache__",
++    ".pytest_cache",
++    "results",
++    "docs",
++    "upstream",
++    "provenance",
++    "output",
++    "outputs",
++    "dist",
++    "build",
++}
++GENERATED_FILES = {"CODE_SHA256.txt", "CODE_IDENTITY.json", "dataset-metadata.json"}
++
++
++def _load_b3_builder(fl_dir: Path):
++    path = (
++        fl_dir
++        / "phase_b3_local_centralized_xgb"
++        / "kaggle"
++        / "build_packages_b3.py"
++    )
++    if not path.is_file():
++        raise FileNotFoundError(f"frozen B3 package builder not found: {path}")
++    spec = importlib.util.spec_from_file_location("_phase_b3_build_packages", path)
++    if spec is None or spec.loader is None:
++        raise ImportError(f"cannot load frozen B3 package builder: {path}")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def _is_local_output_dir(name: str) -> bool:
++    lowered = name.lower()
++    return lowered in EXCLUDED_DIRS or lowered.startswith(
++        ("b1_", "b2_", "b3_", "b35_", "b36_", "run_")
++    )
++
++
++def _excluded(relative: Path, b1, *, is_dir: bool) -> bool:
++    directory_parts = relative.parts if is_dir else relative.parts[:-1]
++    return b1._excluded(relative) or any(
++        _is_local_output_dir(part) for part in directory_parts
++    )
++
++
++def _candidate_paths(fl_dir: Path) -> list[Path]:
++    found: list[Path] = []
++    for item in CODE_ITEMS:
++        source = fl_dir / item
++        if not source.exists():
++            continue
++        found.append(source)
++        if source.is_dir():
++            found.extend(source.rglob("*"))
++    return found
++
++
++def _copy_tree(
++    source: Path, target: Path, fl_dir: Path, output_root: Path, b1, b2
++) -> None:
++    for path in source.rglob("*"):
++        if b2._inside(path, output_root):
++            continue
++        relative_to_fl = path.relative_to(fl_dir)
++        if _excluded(relative_to_fl, b1, is_dir=path.is_dir()):
++            continue
++        destination = target / path.relative_to(source)
++        if path.is_dir():
++            destination.mkdir(parents=True, exist_ok=True)
++        elif path.is_file():
++            destination.parent.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(path, destination)
++
++
++def build_package(fl_dir: Path, out: Path, user: str) -> Path:
++    fl_dir = fl_dir.resolve()
++    output_root = out.resolve()
++    if output_root == fl_dir:
++        raise ValueError("--out must not be the source fl directory")
++    if not (fl_dir / "pyproject.toml").is_file():
++        raise FileNotFoundError(f"missing package input: {fl_dir / 'pyproject.toml'}")
++    b3 = _load_b3_builder(fl_dir)
++    b2 = b3._load_b2_builder(fl_dir)
++    b1 = b2._load_b1_builder(fl_dir)
++    candidates = [
++        path for path in _candidate_paths(fl_dir) if not b2._inside(path, output_root)
++    ]
++    secret_paths = [
++        path for path in candidates if b1._secret_looking(path.relative_to(fl_dir))
++    ]
++    b1._scan_secrets(secret_paths)
++    git_commit = b2._git_value(fl_dir, "rev-parse", "HEAD")
++    git_branch = b2._git_value(fl_dir, "rev-parse", "--abbrev-ref", "HEAD")
++    git_dirty = b2._git_dirty(fl_dir)
++
++    code_out = output_root / "code"
++    if code_out.exists():
++        raise FileExistsError(f"output code directory already exists: {code_out}")
++    code_out.mkdir(parents=True)
++    for item in CODE_ITEMS:
++        source = fl_dir / item
++        if not source.exists():
++            continue
++        target = code_out / item
++        if source.is_dir():
++            target.mkdir(parents=True, exist_ok=True)
++            _copy_tree(source, target, fl_dir, output_root, b1, b2)
++        else:
++            shutil.copy2(source, target)
++
++    entries = b2._manifest_entries(code_out)
++    manifest_text = "".join(f"{digest} *./{name}\n" for name, digest in entries)
++    checksum_path = code_out / "CODE_SHA256.txt"
++    checksum_path.write_text(manifest_text, encoding="utf-8", newline="\n")
++    checksum_digest = hashlib.sha256(checksum_path.read_bytes()).hexdigest()
++    identity = {
++        "built_utc": datetime.now(timezone.utc).isoformat(),
++        "git_commit": git_commit,
++        "git_branch": git_branch,
++        "git_dirty": git_dirty,
++        "file_count": len(entries),
++        "code_sha256_digest": checksum_digest,
++    }
++    (code_out / "CODE_IDENTITY.json").write_text(
++        json.dumps(identity, indent=2), encoding="utf-8"
++    )
++    metadata = {
++        "title": "tax-fraud-foldseed-phase-b36-code",
++        "id": f"{user}/tax-fraud-foldseed-phase-b36-code",
++        "licenses": [{"name": "other"}],
++        "isPrivate": True,
++    }
++    (code_out / "dataset-metadata.json").write_text(
++        json.dumps(metadata, indent=2), encoding="utf-8"
++    )
++    byte_size = sum(path.stat().st_size for path in code_out.rglob("*") if path.is_file())
++    print(f"files: {len(entries)}")
++    print(f"bytes: {byte_size}")
++    return code_out
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--fl-dir", default="fl", type=Path)
++    parser.add_argument("--out", required=True, type=Path)
++    parser.add_argument("--user", required=True)
++    args = parser.parse_args(argv)
++    build_package(args.fl_dir, args.out, args.user)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..96f2a8124937ca2aa77a8e38b9018ae6a5060c97
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+@@ -0,0 +1,115 @@
++#!/usr/bin/env python3
++"""Render the private Kaggle kernel for the Phase B3.6 fold-seed run."""
++
++from __future__ import annotations
++
++import argparse
++import ast
++import json
++import re
++from pathlib import Path
++
++
++VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "folds")
++PREDECLARED_FOLD_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
++
++
++def render_script(
++    source: str, run_tag: str, stages: list[str], fold_seeds: list[int]
++) -> str:
++    replacements = {
++        "RUN_TAG": repr(run_tag),
++        "STAGES": repr(stages),
++        "FOLD_SEEDS": repr(fold_seeds),
++    }
++    rendered = source
++    for name, value in replacements.items():
++        rendered, count = re.subn(
++            rf"(?m)^{name}\s*=.*$", f"{name} = {value}", rendered, count=1
++        )
++        if count != 1:
++            raise ValueError(f"could not uniquely replace {name}")
++    ast.parse(rendered)
++    return rendered
++
++
++def kernel_metadata(user: str) -> dict:
++    return {
++        "id": f"{user}/foldseed-phase-b36-run",
++        "title": "foldseed-phase-b36-run",
++        "code_file": "run_phase_b36.py",
++        "language": "python",
++        "kernel_type": "script",
++        "is_private": True,
++        "enable_gpu": False,
++        "enable_internet": True,
++        "dataset_sources": [
++            f"{user}/tax-fraud-foldseed-phase-b36-code",
++            f"{user}/tax-fraud-v21-phase-b1-data",
++        ],
++        "competition_sources": [],
++        "kernel_sources": [],
++    }
++
++
++def _validate_stages(stages: list[str]) -> None:
++    unknown = [stage for stage in stages if stage not in VALID_STAGES]
++    ordered = [stage for stage in VALID_STAGES if stage in stages]
++    if unknown or not stages or stages != ordered or "folds" not in stages:
++        raise ValueError(
++            f"stages must be an ordered subset of {VALID_STAGES} and include folds: "
++            f"{stages}"
++        )
++
++
++def _validate_fold_seeds(fold_seeds: list[int]) -> None:
++    ordered = [seed for seed in PREDECLARED_FOLD_SEEDS if seed in fold_seeds]
++    if (
++        not fold_seeds
++        or len(fold_seeds) != len(set(fold_seeds))
++        or fold_seeds != ordered
++    ):
++        raise ValueError(
++            "fold seeds must be an ordered, non-empty subset of "
++            f"{PREDECLARED_FOLD_SEEDS}: {fold_seeds}"
++        )
++
++
++def build_kernel(
++    user: str, tag: str, out: Path, stages: list[str], fold_seeds: list[int]
++) -> None:
++    _validate_stages(stages)
++    _validate_fold_seeds(fold_seeds)
++    source = Path(__file__).with_name("run_phase_b36.py").read_text(encoding="utf-8")
++    out.mkdir(parents=True, exist_ok=True)
++    (out / "run_phase_b36.py").write_text(
++        render_script(source, tag, stages, fold_seeds), encoding="utf-8"
++    )
++    (out / "kernel-metadata.json").write_text(
++        json.dumps(kernel_metadata(user), indent=2), encoding="utf-8"
++    )
++
++
++def main(argv: list[str] | None = None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--user", required=True)
++    parser.add_argument("--tag", required=True)
++    parser.add_argument("--out", required=True, type=Path)
++    parser.add_argument("--stages", default=",".join(VALID_STAGES))
++    parser.add_argument(
++        "--seeds", default=",".join(str(seed) for seed in PREDECLARED_FOLD_SEEDS)
++    )
++    args = parser.parse_args(argv)
++    stages = [item.strip() for item in args.stages.split(",") if item.strip()]
++    try:
++        fold_seeds = [
++            int(item.strip()) for item in args.seeds.split(",") if item.strip()
++        ]
++    except ValueError as exc:
++        parser.error(f"--seeds must be comma-separated integers: {exc}")
++    build_kernel(args.user, args.tag, args.out, stages, fold_seeds)
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py b/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..0c13af7210961052c347000a905176309d4b6c5a
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+@@ -0,0 +1,406 @@
++#!/usr/bin/env python3
++"""Run the Phase B3.6 fold-seed sensitivity experiment on Kaggle."""
++
++from __future__ import annotations
++
++import importlib.util
++import json
++import os
++import shutil
++import sys
++import time
++import zipfile
++from pathlib import Path
++from typing import Callable
++
++
++RUN_TAG = "default"
++STAGES = ["env", "tests", "data", "contract", "smoke", "folds"]
++FOLD_SEEDS = [20260819, 20260820, 20260821, 20260822, 20260823]
++
++XGBOOST_PIN = "xgboost==3.1.2"
++PREDECLARED_FOLD_SEEDS = (20260819, 20260820, 20260821, 20260822, 20260823)
++KAGGLE_INPUT_DIR = Path(os.environ.get("KAGGLE_INPUT_DIR", "/kaggle/input"))
++KAGGLE_WORKING_DIR = Path(os.environ.get("KAGGLE_WORKING_DIR", "/kaggle/working"))
++VALID_STAGES = ("env", "tests", "data", "contract", "smoke", "folds")
++MANDATORY_STAGES = set(VALID_STAGES)
++GATE_STAGES = {"env", "tests", "data", "contract", "smoke"}
++STAGE_TIMEOUTS = {
++    "env": 900,
++    "tests": 1200,
++    "data": 900,
++    "contract": 1800,
++    "smoke": 600,
++    "folds": 10800 * len(PREDECLARED_FOLD_SEEDS),
++}
++FOLD_SEED_TIMEOUT = 10800
++
++
++def _safe_extract_archives(input_dir: Path, extract_dir: Path) -> None:
++    """Extract mounted zip datasets with the frozen runners' traversal guard."""
++    for archive in sorted(input_dir.glob("**/*.zip")):
++        target = extract_dir / archive.stem
++        target_root = target.resolve()
++        with zipfile.ZipFile(archive) as zipped:
++            for member in zipped.infolist():
++                destination = (target / member.filename).resolve()
++                try:
++                    destination.relative_to(target_root)
++                except ValueError as exc:
++                    raise RuntimeError(
++                        f"zip member escapes extraction directory: {member.filename}"
++                    ) from exc
++            target.mkdir(parents=True, exist_ok=True)
++            zipped.extractall(target)
++
++
++def locate_b3_runner(input_dir: Path, *, extract_dir: Path | None = None) -> Path:
++    """Locate the frozen Phase B3 runner, extracting zip datasets if needed."""
++    extract_dir = extract_dir or KAGGLE_WORKING_DIR / "_unzipped"
++    matches = sorted(
++        input_dir.glob("**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py")
++    )
++    if not matches:
++        _safe_extract_archives(input_dir, extract_dir)
++        matches = sorted(
++            extract_dir.glob(
++                "**/phase_b3_local_centralized_xgb/kaggle/run_phase_b3.py"
++            )
++        )
++    if len(matches) != 1:
++        raise RuntimeError(f"expected one frozen run_phase_b3.py, found {len(matches)}")
++    return matches[0]
++
++
++def load_b3_runner(path: Path):
++    spec = importlib.util.spec_from_file_location("_frozen_phase_b3_runner", path)
++    if spec is None or spec.loader is None:
++        raise ImportError(f"cannot load frozen B3 runner: {path}")
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    if module.XGBOOST_PIN != XGBOOST_PIN:
++        raise RuntimeError(
++            f"B3.6 XGBoost pin {XGBOOST_PIN!r} differs from frozen B3 "
++            f"{module.XGBOOST_PIN!r}"
++        )
++    return module
++
++
++def _python_env(ctx: dict) -> dict[str, str]:
++    env = dict(os.environ)
++    env["PYTHONPATH"] = os.pathsep.join(
++        [
++            str(ctx["code"] / "src"),
++            str(ctx["code"] / "phase_b2_direct_fedxgb"),
++            str(ctx["code"] / "phase_b3_local_centralized_xgb"),
++            str(ctx["code"] / "phase_b35_multiseed_xgb"),
++            str(ctx["code"] / "phase_b36_fold_sensitivity"),
++        ]
++    )
++    env["TAXSYN_TABLES"] = str(
++        ctx["data"] / "taxsyn_release_v21" / "shard=000" / "tables"
++    )
++    return env
++
++
++def _pytest_summary(output: str) -> str:
++    lines = [line.strip() for line in output.splitlines() if line.strip()]
++    return next(
++        (line for line in reversed(lines) if "passed" in line or "failed" in line),
++        "no pytest summary",
++    )
++
++
++def _stage_env(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    return ctx["rb3"]._stage_env(ctx, log, timeout)
++
++
++def _stage_tests(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "-m",
++            "pytest",
++            "-q",
++            "phase_b36_fold_sensitivity/tests",
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, _pytest_summary(result.stdout)
++
++
++def _stage_data(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    return ctx["rb3"]._stage_data(ctx, log, timeout)
++
++
++def _stage_contract(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "phase_b2_direct_fedxgb/kaggle/preflight_contract.py",
++            "--config",
++            "phase_b2_direct_fedxgb/configs/b2_direct_state5_standard.yaml",
++            "--out",
++            str(ctx["out"] / "contract_check.json"),
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, f"preflight exited {result.returncode}"
++
++
++def _stage_smoke(ctx: dict, log: Path, timeout: int) -> tuple[bool, str]:
++    result = ctx["rb1"]._run_logged(
++        [
++            sys.executable,
++            "kaggle_run/federated_checks.py",
++            "smoke",
++            "--out",
++            str(ctx["out"] / "smoke"),
++        ],
++        log,
++        cwd=ctx["code"],
++        env=_python_env(ctx),
++        timeout=timeout,
++    )
++    return result.returncode == 0, f"smoke exited {result.returncode}"
++
++
++def _copy_fold_identity(ctx: dict, fold_dir: Path) -> None:
++    fold_dir.mkdir(parents=True, exist_ok=True)
++    for name in ("environment.json", "code_identity.json"):
++        shutil.copy2(ctx["out"] / name, fold_dir / name)
++
++
++def _stage_folds(ctx: dict, log: Path, _timeout: int) -> tuple[bool, str]:
++    """Run every selected fold seed and persist progress after each attempt."""
++    statuses: list[dict] = []
++    log.parent.mkdir(parents=True, exist_ok=True)
++    json_write = ctx.get("json_write") or ctx["rb1"]._json_write
++    tables = _python_env(ctx)["TAXSYN_TABLES"]
++    for fold_seed in ctx.get("fold_seeds", FOLD_SEEDS):
++        started = time.monotonic()
++        fold_dir = ctx["out"] / f"fold_seed_{fold_seed}"
++        fold_log = ctx["out"] / "logs" / f"fold_seed_{fold_seed}.log"
++        returncode = None
++        detail = ""
++        try:
++            result = ctx["rb1"]._run_logged(
++                [
++                    sys.executable,
++                    "phase_b36_fold_sensitivity/run_fold_seed.py",
++                    "--fold-seed",
++                    str(fold_seed),
++                    "--out",
++                    str(fold_dir),
++                    "--tables",
++                    tables,
++                    "--b36-config",
++                    "phase_b36_fold_sensitivity/configs/b36_fold_seeds.yaml",
++                ],
++                fold_log,
++                cwd=ctx["code"],
++                env=_python_env(ctx),
++                timeout=FOLD_SEED_TIMEOUT,
++            )
++            returncode = result.returncode
++            status = "PASS" if returncode == 0 else "FAIL"
++            detail = f"run_fold_seed exited {returncode}"
++        except Exception as exc:  # noqa: BLE001 - later fold seeds must still run
++            status = "FAIL"
++            detail = f"{type(exc).__name__}: {exc}"
++        try:
++            _copy_fold_identity(ctx, fold_dir)
++        except Exception as exc:  # noqa: BLE001 - record copy failure and continue
++            status = "FAIL"
++            detail += f"; identity copy failed: {type(exc).__name__}: {exc}"
++        statuses.append(
++            {
++                "fold_seed": fold_seed,
++                "status": status,
++                "seconds": round(time.monotonic() - started, 3),
++                "returncode": returncode,
++            }
++        )
++        json_write(ctx["out"] / "folds_status.json", statuses)
++    passed = bool(statuses) and all(item["status"] == "PASS" for item in statuses)
++    detail = "; ".join(
++        f"{item['fold_seed']}={item['status']} (rc={item['returncode']})"
++        for item in statuses
++    )
++    log.write_text(detail + "\n", encoding="utf-8")
++    return passed, detail
++
++
++STAGE_RUNNERS: dict[str, Callable[[dict, Path, int], tuple[bool, str]]] = {
++    "env": _stage_env,
++    "tests": _stage_tests,
++    "data": _stage_data,
++    "contract": _stage_contract,
++    "smoke": _stage_smoke,
++    "folds": _stage_folds,
++}
++
++
++def orchestrate(
++    stages: list[str],
++    out: Path,
++    context: dict,
++    runner: Callable[[str, dict, Path, int], tuple[bool, str]] | None = None,
++) -> tuple[list[dict], int]:
++    """Run ordered stages, persisting every pass/fail/skip decision."""
++    out.mkdir(parents=True, exist_ok=True)
++    logs = out / "logs"
++    logs.mkdir(exist_ok=True)
++    records: list[dict] = []
++    gated = False
++    runner = runner or (
++        lambda name, ctx, stage_log, timeout: STAGE_RUNNERS[name](
++            ctx, stage_log, timeout
++        )
++    )
++    json_write = context.get("json_write") or context.get("rb1")._json_write
++    for stage in stages:
++        started = time.monotonic()
++        if gated:
++            record = {
++                "stage": stage,
++                "status": "SKIPPED",
++                "seconds": 0.0,
++                "detail": "blocked by an earlier gate failure",
++            }
++        else:
++            try:
++                passed, detail = runner(
++                    stage, context, logs / f"{stage}.log", STAGE_TIMEOUTS[stage]
++                )
++                status = "PASS" if passed else "FAIL"
++            except Exception as exc:  # noqa: BLE001 - stage errors must be persisted
++                status, detail = "FAIL", f"{type(exc).__name__}: {exc}"
++            record = {
++                "stage": stage,
++                "status": status,
++                "seconds": round(time.monotonic() - started, 3),
++                "detail": detail,
++            }
++            if status == "FAIL" and stage in GATE_STAGES:
++                gated = True
++        records.append(record)
++        json_write(out / "stage_status.json", records)
++    failed = [
++        item["stage"]
++        for item in records
++        if item["status"] == "FAIL" and item["stage"] in MANDATORY_STAGES
++    ]
++    summary = {
++        "run_tag": RUN_TAG,
++        "status": "FAIL" if failed else "PASS",
++        "failed_mandatory": failed,
++        "stages": records,
++    }
++    json_write(out / "SUMMARY.json", summary)
++    print(json.dumps(summary, indent=2))
++    return records, int(bool(failed))
++
++
++def _ordered_stages(stages: list[str]) -> bool:
++    return stages == [stage for stage in VALID_STAGES if stage in stages]
++
++
++def _valid_fold_seeds(fold_seeds: list[int]) -> bool:
++    return (
++        bool(fold_seeds)
++        and len(fold_seeds) == len(set(fold_seeds))
++        and fold_seeds == [
++            seed for seed in PREDECLARED_FOLD_SEEDS if seed in fold_seeds
++        ]
++    )
++
++
++def main() -> int:
++    unknown = [stage for stage in STAGES if stage not in VALID_STAGES]
++    if unknown or not STAGES or not _ordered_stages(STAGES) or "folds" not in STAGES:
++        raise SystemExit(
++            f"configured stages must be an ordered subset of {VALID_STAGES} "
++            f"and include folds: {STAGES}"
++        )
++    if not _valid_fold_seeds(FOLD_SEEDS):
++        raise SystemExit(
++            f"configured fold seeds must be an ordered, non-empty subset of "
++            f"{PREDECLARED_FOLD_SEEDS}: {FOLD_SEEDS}"
++        )
++    out = KAGGLE_WORKING_DIR / f"b36_{RUN_TAG}"
++    rb1 = None
++    try:
++        b3_path = locate_b3_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb3 = load_b3_runner(b3_path)
++        b2_path = rb3.locate_b2_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb2 = rb3.load_b2_runner(b2_path)
++        b1_path = rb2.locate_b1_runner(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        rb1 = rb2.load_b1_runner(b1_path)
++        source_code, data_root = rb1.discover_inputs(
++            KAGGLE_INPUT_DIR, extract_dir=KAGGLE_WORKING_DIR / "_unzipped"
++        )
++        code = KAGGLE_WORKING_DIR / "code"
++        rb2._safe_replace_code(source_code, code, KAGGLE_WORKING_DIR)
++        identity_passed, identity_detail = rb2.verify_code_identity(
++            code, out / "code_identity.json"
++        )
++        if not identity_passed:
++            raise RuntimeError("code identity failed: " + identity_detail)
++        context = {
++            "out": out,
++            "code": code,
++            "data": data_root,
++            "rb1": rb1,
++            "rb2": rb2,
++            "rb3": rb3,
++            "fold_seeds": FOLD_SEEDS,
++            "identity_verified": True,
++        }
++        return orchestrate(STAGES, out, context)[1]
++    except Exception as exc:  # startup failures still receive compatible status files
++        out.mkdir(parents=True, exist_ok=True)
++        detail = f"{type(exc).__name__}: {exc}"
++        records = [
++            {
++                "stage": stage,
++                "status": "FAIL" if index == 0 else "SKIPPED",
++                "seconds": 0.0,
++                "detail": detail if index == 0 else "startup failed",
++            }
++            for index, stage in enumerate(STAGES)
++        ]
++        write = rb1._json_write if rb1 is not None else _fallback_json_write
++        write(out / "stage_status.json", records)
++        summary = {
++            "run_tag": RUN_TAG,
++            "status": "FAIL",
++            "failed_mandatory": [STAGES[0]],
++            "stages": records,
++        }
++        write(out / "SUMMARY.json", summary)
++        print(json.dumps(summary, indent=2))
++        return 1
++
++
++def _fallback_json_write(path: Path, value: object) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    temporary = path.with_suffix(path.suffix + ".tmp")
++    temporary.write_text(json.dumps(value, indent=2, sort_keys=True), encoding="utf-8")
++    temporary.replace(path)
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py b/fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..c47129f15e241143ab4331b00e46fa7ed4a1e123
+--- /dev/null
++++ b/fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py
+@@ -0,0 +1,326 @@
++from __future__ import annotations
++
++import ast
++import hashlib
++import importlib.util
++import json
++import os
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++
++FL_ROOT = Path(__file__).resolve().parents[2]
++KAGGLE_DIR = FL_ROOT / "phase_b36_fold_sensitivity" / "kaggle"
++
++
++def _load(name: str):
++    path = KAGGLE_DIR / f"{name}.py"
++    spec = importlib.util.spec_from_file_location(f"_b36_test_{name}", path)
++    assert spec is not None and spec.loader is not None
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++build_packages_b36 = _load("build_packages_b36")
++make_kernel_b36 = _load("make_kernel_b36")
++run_phase_b36 = _load("run_phase_b36")
++
++
++def _json_write(path: Path, value: object) -> None:
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(json.dumps(value), encoding="utf-8")
++
++
++def test_b3_runner_is_discovered_and_loaded_by_file_path(tmp_path):
++    mounted = (
++        tmp_path
++        / "input"
++        / "code"
++        / "phase_b3_local_centralized_xgb"
++        / "kaggle"
++    )
++    mounted.mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "phase_b3_local_centralized_xgb" / "kaggle" / "run_phase_b3.py",
++        mounted / "run_phase_b3.py",
++    )
++    found = run_phase_b36.locate_b3_runner(
++        tmp_path / "input", extract_dir=tmp_path / "zip"
++    )
++    assert found == mounted / "run_phase_b3.py"
++    assert run_phase_b36.load_b3_runner(found).XGBOOST_PIN == "xgboost==3.1.2"
++
++
++@pytest.mark.parametrize("failed_gate", ["contract", "smoke"])
++def test_gate_failure_skips_folds_and_writes_status(tmp_path, failed_gate):
++    called = []
++
++    def runner(stage, _context, _log, _timeout):
++        called.append(stage)
++        return stage != failed_gate, stage
++
++    stages = (
++        [failed_gate, "smoke", "folds"]
++        if failed_gate == "contract"
++        else ["smoke", "folds"]
++    )
++    records, exit_code = run_phase_b36.orchestrate(
++        stages, tmp_path, {"json_write": _json_write}, runner=runner
++    )
++    assert exit_code == 1
++    assert called == [failed_gate]
++    assert records[-1]["status"] == "SKIPPED"
++    assert (tmp_path / "stage_status.json").is_file()
++    assert (tmp_path / "SUMMARY.json").is_file()
++
++
++@pytest.mark.parametrize(
++    "stages",
++    [[], ["folds", "smoke"], ["env", "smoke"], ["env", "unknown", "folds"]],
++)
++def test_make_kernel_rejects_invalid_stage_order_or_missing_folds(tmp_path, stages):
++    with pytest.raises(ValueError, match="ordered subset"):
++        make_kernel_b36.build_kernel(
++            "alice", "tag-1", tmp_path, stages, [20260819]
++        )
++
++
++def test_fold_stage_attempts_all_and_persists_after_each(tmp_path):
++    out = tmp_path / "out"
++    out.mkdir()
++    (out / "environment.json").write_text("{}", encoding="utf-8")
++    (out / "code_identity.json").write_text("{}", encoding="utf-8")
++    calls = []
++    writes = []
++
++    def run_logged(command, log, **kwargs):
++        fold_seed = int(command[command.index("--fold-seed") + 1])
++        calls.append((fold_seed, kwargs["timeout"], log, command))
++        return SimpleNamespace(
++            returncode=7 if fold_seed == 20260820 else 0, stdout=""
++        )
++
++    def tracked_write(path, value):
++        writes.append((path.name, json.loads(json.dumps(value))))
++        _json_write(path, value)
++
++    ctx = {
++        "out": out,
++        "code": tmp_path / "code",
++        "data": tmp_path / "data",
++        "rb1": SimpleNamespace(_run_logged=run_logged),
++        "json_write": tracked_write,
++        "fold_seeds": [20260819, 20260820, 20260821],
++    }
++    passed, detail = run_phase_b36._stage_folds(
++        ctx, out / "logs" / "folds.log", 999999
++    )
++    assert passed is False
++    assert [item[0] for item in calls] == [20260819, 20260820, 20260821]
++    assert all(item[1] == 10800 for item in calls)
++    for fold_seed, _timeout, _log, command in calls:
++        assert command[1:3] == [
++            "phase_b36_fold_sensitivity/run_fold_seed.py",
++            "--fold-seed",
++        ]
++        assert command[command.index("--out") + 1] == str(
++            out / f"fold_seed_{fold_seed}"
++        )
++        assert command[command.index("--b36-config") + 1] == (
++            "phase_b36_fold_sensitivity/configs/b36_fold_seeds.yaml"
++        )
++    fold_writes = [value for name, value in writes if name == "folds_status.json"]
++    assert [len(value) for value in fold_writes] == [1, 2, 3]
++    assert [item["status"] for item in fold_writes[-1]] == [
++        "PASS",
++        "FAIL",
++        "PASS",
++    ]
++    assert "20260820=FAIL" in detail
++    for fold_seed in ctx["fold_seeds"]:
++        assert (out / f"fold_seed_{fold_seed}" / "environment.json").is_file()
++        assert (out / f"fold_seed_{fold_seed}" / "code_identity.json").is_file()
++
++
++@pytest.mark.parametrize(
++    "fold_seeds",
++    [[], [20260820, 20260819], [20260819, 20260819], [20260818]],
++)
++def test_make_kernel_rejects_invalid_fold_seed_subsets(tmp_path, fold_seeds):
++    with pytest.raises(ValueError, match="fold seeds"):
++        make_kernel_b36.build_kernel(
++            "alice", "tag-1", tmp_path, ["folds"], fold_seeds
++        )
++
++
++def test_make_kernel_metadata_render_idempotence_and_fold_seed_substitution(tmp_path):
++    stages = ["env", "contract", "smoke", "folds"]
++    fold_seeds = [20260819, 20260822]
++    make_kernel_b36.build_kernel("alice", "tag-1", tmp_path, stages, fold_seeds)
++    first = (tmp_path / "run_phase_b36.py").read_text(encoding="utf-8")
++    make_kernel_b36.build_kernel("alice", "tag-1", tmp_path, stages, fold_seeds)
++    assert (tmp_path / "run_phase_b36.py").read_text(encoding="utf-8") == first
++    tree = ast.parse(first)
++    assignments = {
++        node.targets[0].id: ast.literal_eval(node.value)
++        for node in tree.body
++        if isinstance(node, ast.Assign)
++        and len(node.targets) == 1
++        and isinstance(node.targets[0], ast.Name)
++        and node.targets[0].id in {"RUN_TAG", "STAGES", "FOLD_SEEDS"}
++    }
++    assert assignments == {
++        "RUN_TAG": "tag-1",
++        "STAGES": stages,
++        "FOLD_SEEDS": fold_seeds,
++    }
++    metadata = json.loads(
++        (tmp_path / "kernel-metadata.json").read_text(encoding="utf-8")
++    )
++    assert metadata["id"] == "alice/foldseed-phase-b36-run"
++    assert metadata["title"] == "foldseed-phase-b36-run"
++    assert metadata["code_file"] == "run_phase_b36.py"
++    assert metadata["is_private"] is True
++    assert metadata["enable_internet"] is True
++    assert metadata["enable_gpu"] is False
++    assert metadata["dataset_sources"] == [
++        "alice/tax-fraud-foldseed-phase-b36-code",
++        "alice/tax-fraud-v21-phase-b1-data",
++    ]
++
++
++def _fake_fl(root: Path) -> Path:
++    fl = root / "fl"
++    (fl / "kaggle_run").mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "kaggle_run" / "build_packages.py",
++        fl / "kaggle_run" / "build_packages.py",
++    )
++    b2_kaggle = fl / "phase_b2_direct_fedxgb" / "kaggle"
++    b2_kaggle.mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "phase_b2_direct_fedxgb" / "kaggle" / "build_packages_b2.py",
++        b2_kaggle / "build_packages_b2.py",
++    )
++    (fl / "phase_b2_direct_fedxgb" / "keep.py").write_text(
++        "KEEP_B2 = True\n", encoding="utf-8"
++    )
++    (fl / "phase_b2_direct_fedxgb" / "provenance").mkdir()
++    (fl / "phase_b2_direct_fedxgb" / "provenance" / "old.txt").write_text(
++        "x", encoding="utf-8"
++    )
++    b3_kaggle = fl / "phase_b3_local_centralized_xgb" / "kaggle"
++    b3_kaggle.mkdir(parents=True)
++    shutil.copy2(
++        FL_ROOT / "phase_b3_local_centralized_xgb" / "kaggle" / "build_packages_b3.py",
++        b3_kaggle / "build_packages_b3.py",
++    )
++    (fl / "phase_b3_local_centralized_xgb" / "keep.py").write_text(
++        "KEEP_B3 = True\n", encoding="utf-8"
++    )
++    (fl / "src" / "pkg").mkdir(parents=True)
++    (fl / "src" / "pkg" / "module.py").write_text("VALUE = 1\n", encoding="utf-8")
++    (fl / "src" / "pkg" / "__pycache__").mkdir()
++    (fl / "src" / "pkg" / "__pycache__" / "module.pyc").write_bytes(b"excluded")
++    b35 = fl / "phase_b35_multiseed_xgb"
++    b35.mkdir()
++    (b35 / "keep.py").write_text("KEEP_B35 = True\n", encoding="utf-8")
++    b36 = fl / "phase_b36_fold_sensitivity"
++    (b36 / "provenance").mkdir(parents=True)
++    (b36 / "keep.py").write_text("KEEP_B36 = True\n", encoding="utf-8")
++    (b36 / "provenance" / "notes.txt").write_text("x", encoding="utf-8")
++    (b36 / "b36_local_output").mkdir()
++    (b36 / "b36_local_output" / "result.json").write_text("{}", encoding="utf-8")
++    (fl / "pyproject.toml").write_text("[build-system]\n", encoding="utf-8")
++    return fl
++
++
++def test_build_package_exclusions_checksums_identity_and_metadata(tmp_path):
++    fl = _fake_fl(tmp_path / "source")
++    code = build_packages_b36.build_package(fl, tmp_path / "package", "alice")
++    assert not any(path.name == "__pycache__" for path in code.rglob("*"))
++    assert not (code / "phase_b2_direct_fedxgb" / "provenance").exists()
++    assert not (code / "phase_b36_fold_sensitivity" / "provenance").exists()
++    assert not (
++        code / "phase_b36_fold_sensitivity" / "b36_local_output"
++    ).exists()
++    for phase in (
++        "phase_b2_direct_fedxgb",
++        "phase_b3_local_centralized_xgb",
++        "phase_b35_multiseed_xgb",
++        "phase_b36_fold_sensitivity",
++    ):
++        assert (code / phase / "keep.py").is_file()
++    lines = (code / "CODE_SHA256.txt").read_text(encoding="utf-8").splitlines()
++    covered = set()
++    for line in lines:
++        digest, name = line.split(" *./", 1)
++        covered.add(name)
++        assert hashlib.sha256((code / name).read_bytes()).hexdigest() == digest
++    actual = {
++        path.relative_to(code).as_posix()
++        for path in code.rglob("*")
++        if path.is_file()
++        and path.relative_to(code).as_posix() not in build_packages_b36.GENERATED_FILES
++    }
++    assert covered == actual
++    identity = json.loads((code / "CODE_IDENTITY.json").read_text(encoding="utf-8"))
++    assert set(identity) == {
++        "built_utc",
++        "git_commit",
++        "git_branch",
++        "git_dirty",
++        "file_count",
++        "code_sha256_digest",
++    }
++    assert identity["file_count"] == len(lines)
++    assert identity["code_sha256_digest"] == hashlib.sha256(
++        (code / "CODE_SHA256.txt").read_bytes()
++    ).hexdigest()
++    metadata = json.loads(
++        (code / "dataset-metadata.json").read_text(encoding="utf-8")
++    )
++    assert metadata["id"] == "alice/tax-fraud-foldseed-phase-b36-code"
++    assert metadata["isPrivate"] is True
++
++
++def test_build_package_refuses_secret_looking_filename(tmp_path):
++    fl = _fake_fl(tmp_path / "source")
++    (fl / "src" / "kaggle.json").write_text("{}", encoding="utf-8")
++    with pytest.raises(ValueError, match="secret-looking"):
++        build_packages_b36.build_package(fl, tmp_path / "package", "alice")
++
++
++def test_modules_import_cleanly():
++    for module in (build_packages_b36, make_kernel_b36, run_phase_b36):
++        assert module is not None
++    env = dict(os.environ)
++    env["PYTHONPATH"] = os.pathsep.join(
++        [
++            str(FL_ROOT / "src"),
++            str(FL_ROOT / "phase_b2_direct_fedxgb"),
++            str(FL_ROOT / "phase_b3_local_centralized_xgb"),
++            str(FL_ROOT / "phase_b35_multiseed_xgb"),
++            str(FL_ROOT / "phase_b36_fold_sensitivity"),
++            str(KAGGLE_DIR),
++        ]
++    )
++    result = subprocess.run(
++        [
++            sys.executable,
++            "-c",
++            "import run_phase_b36, make_kernel_b36, build_packages_b36",
++        ],
++        cwd=KAGGLE_DIR,
++        env=env,
++        text=True,
++        capture_output=True,
++        check=False,
++    )
++    assert result.returncode == 0, result.stderr
+
+codex
+Static validation passes for all four Python files. I also added explicit coverage for invalid stage order/missing `folds`, alongside the fold-seed subset validation, so the requested stage-order contract is directly tested. I’m leaving the pytest suite unrun as requested and doing the final scope check only.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$paths = @('"'fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py','fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py','fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py','fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py'); @'
+import ast
+from pathlib import Path
+for name in (
+    'fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py',
+    'fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py',
+    'fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py',
+    'fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py',
+):
+    ast.parse(Path(name).read_text(encoding='utf-8'), filename=name)
+print('All requested files parse successfully.')
+'@ | python -; git status --short -- "'$paths' in D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework
+ succeeded in 432ms:
+All requested files parse successfully.
+?? fl/phase_b36_fold_sensitivity/kaggle/build_packages_b36.py
+?? fl/phase_b36_fold_sensitivity/kaggle/make_kernel_b36.py
+?? fl/phase_b36_fold_sensitivity/kaggle/run_phase_b36.py
+?? fl/phase_b36_fold_sensitivity/tests/test_kaggle_b36.py
+
+codex
+Implemented TASK K (B3.6) as four new files only:
+
+- [run_phase_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py)
+- [build_packages_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\build_packages_b36.py)
+- [make_kernel_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py)
+- [test_kaggle_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py)
+
+Included:
+
+- B3.6 Kaggle IDs, dataset names, and `b36_<tag>` output.
+- Ordered `folds` orchestration with validated `FOLD_SEEDS`.
+- Per-fold failure continuation and `folds_status.json` persistence.
+- Identity-file copying into every fold directory.
+- Frozen B3 → B2 → B1 runner/builder delegation.
+- B3.5 and B3.6 code packaging with `b36_` output exclusions.
+- Kernel rendering of `RUN_TAG`, `STAGES`, and `FOLD_SEEDS`.
+- Ported tests covering gating, ordering, subset validation, packaging, and rendering.
+
+All files pass static Python parsing. Pytest was not run, per your instruction. No existing files were modified, and no commit or push was performed. Deviations: none.
+tokens used
+49,088
+Implemented TASK K (B3.6) as four new files only:
+
+- [run_phase_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\run_phase_b36.py)
+- [build_packages_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\build_packages_b36.py)
+- [make_kernel_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\kaggle\make_kernel_b36.py)
+- [test_kaggle_b36.py](D:\taxfraudflpaper_claude\tax-fraud-fl-security-framework\fl\phase_b36_fold_sensitivity\tests\test_kaggle_b36.py)
+
+Included:
+
+- B3.6 Kaggle IDs, dataset names, and `b36_<tag>` output.
+- Ordered `folds` orchestration with validated `FOLD_SEEDS`.
+- Per-fold failure continuation and `folds_status.json` persistence.
+- Identity-file copying into every fold directory.
+- Frozen B3 → B2 → B1 runner/builder delegation.
+- B3.5 and B3.6 code packaging with `b36_` output exclusions.
+- Kernel rendering of `RUN_TAG`, `STAGES`, and `FOLD_SEEDS`.
+- Ported tests covering gating, ordering, subset validation, packaging, and rendering.
+
+All files pass static Python parsing. Pytest was not run, per your instruction. No existing files were modified, and no commit or push was performed. Deviations: none.

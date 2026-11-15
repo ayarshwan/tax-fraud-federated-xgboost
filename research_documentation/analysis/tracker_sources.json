@@ -1,0 +1,10 @@
+{
+  "b1_run1": "kaggle_out/run1_full/b1_run1/run",
+  "b1_run2": "kaggle_out/run2_full/b1_run2/run",
+  "b2_run1": "phase_b2_outputs/run1/run",
+  "b2_run2": "phase_b2_outputs/run2/run",
+  "b3_run1": "phase_b3_outputs/runA/run",
+  "b3_run2": "phase_b3_outputs/runB/run",
+  "b35_summary": "phase_b35_outputs/summary_statistics.csv",
+  "b36_summary": "phase_b36_outputs/comparison/b36_summary.json"
+}

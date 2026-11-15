@@ -1,0 +1,24 @@
+metric,original_fold_seed,value,rank,n,percentile_description,median_relation,label,direction
+auprc,20260819,0.49820497498068045,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+auroc,20260819,0.7930643289845006,5,5,rank 5 of 5 (1 = best),below median,unfavorable,higher is better
+brier,20260819,0.0198546328887588,2,5,rank 2 of 5 (1 = best),below median,favorable,lower is better
+top1_precision,20260819,1.0,1,5,rank 1 of 5 (1 = best),at median,favorable,higher is better
+top1_recall,20260819,0.3032437260314085,2,5,rank 2 of 5 (1 = best),above median,favorable,higher is better
+top1_f1,20260819,0.46536763611337,2,5,rank 2 of 5 (1 = best),above median,favorable,higher is better
+top5_precision,20260819,0.3284053358056717,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+top5_recall,20260819,0.5013244372040443,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+top5_f1,20260819,0.39684636011164487,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+capture_1pct,20260819,0.3693790415068446,3,5,rank 3 of 5 (1 = best),at median,typical,higher is better
+capture_5pct,20260819,0.6043267374777971,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+mean_state_auprc,20260819,0.507455813206731,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+worst_state_auprc,20260819,0.45571793998833193,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+state_auprc_std,20260819,0.04651595378449156,5,5,rank 5 of 5 (1 = best),above median,unfavorable,lower is better
+state_auprc_range,20260819,0.11395322972642957,5,5,rank 5 of 5 (1 = best),above median,unfavorable,lower is better
+auprc_CA,20260819,0.4572533603404421,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+auprc_FL,20260819,0.5053889934678392,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+auprc_IL,20260819,0.5696711697147615,3,5,rank 3 of 5 (1 = best),at median,typical,higher is better
+auprc_NY,20260819,0.45571793998833193,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+auprc_TX,20260819,0.5492476025222804,4,5,rank 4 of 5 (1 = best),below median,unfavorable,higher is better
+runtime_s,20260819,189.62,4,5,rank 4 of 5 (1 = best),above median,unfavorable,lower is better
+federated_jobs,20260819,6,1,5,rank 1 of 5 (1 = best),at median,favorable,lower is better
+model_bytes,20260819,3149061,5,5,rank 5 of 5 (1 = best),above median,unfavorable,lower is better

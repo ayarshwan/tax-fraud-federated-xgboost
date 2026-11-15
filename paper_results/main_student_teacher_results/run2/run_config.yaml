@@ -1,0 +1,33 @@
+run_name: cf_fsd_state5_standard
+tables: /kaggle/input/datasets/aya320230201/tax-fraud-v21-phase-b1-data/taxsyn_release_v21/shard=000/tables
+topology: state5
+seed: 20260819
+folds: 5
+teacher_rounds: 160
+teacher_pos_scale: 1.0
+student_rounds: 160
+alpha: 0.05
+ipw_clip_quantile: 0.975
+pseudo_clip_quantile: 0.975
+pseudo_normalize: false
+xgb_params: {}
+job_timeout: 900.0
+tls: null
+release:
+  release_id: release_f5259db6d22eca02
+  tax_units: 100000
+  rows: 700000
+  states:
+  - CA
+  - FL
+  - IL
+  - NY
+  - TX
+  years:
+  - 2019
+  - 2020
+  - 2021
+  - 2022
+  - 2023
+  - 2024
+  - 2025

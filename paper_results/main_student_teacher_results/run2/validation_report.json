@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "artifacts_present",
+      "passed": true,
+      "detail": "all 14 files and logs/ present"
+    },
+    {
+      "name": "manifest_checksums",
+      "passed": true,
+      "detail": "verified 13 manifested artifacts"
+    },
+    {
+      "name": "row_alignment_and_ids",
+      "passed": true,
+      "detail": "400000 unique aligned train rows"
+    },
+    {
+      "name": "audit_set_recomputed",
+      "passed": true,
+      "detail": "2360 operational audits; 206 research/random rows"
+    },
+    {
+      "name": "oof_rule",
+      "passed": true,
+      "detail": "OOF rule verified for 2360 audited rows"
+    },
+    {
+      "name": "teacher_did_not_train_on_own_fold",
+      "passed": true,
+      "detail": "all 5 teachers exclude their own fold; total audits 2360"
+    },
+    {
+      "name": "pseudo_target_recomputed",
+      "passed": true,
+      "detail": "recomputed 400000 pseudo-targets"
+    },
+    {
+      "name": "pseudo_target_bounds",
+      "passed": true,
+      "detail": "400000 finite values in [0, 1]"
+    },
+    {
+      "name": "propensity_valid",
+      "passed": true,
+      "detail": "audited fields valid and unaudited label fields empty"
+    },
+    {
+      "name": "no_latent_in_training_features",
+      "passed": true,
+      "detail": "141 predictors validated; no latent columns"
+    },
+    {
+      "name": "student_artifact",
+      "passed": true,
+      "detail": "student and 5 teacher model JSON files validated"
+    },
+    {
+      "name": "prediction_file_sane",
+      "passed": true,
+      "detail": "200000 test predictions; AUPRC 0.498207270"
+    },
+    {
+      "name": "models_reproduce_scores",
+      "passed": true,
+      "detail": "max abs diffs: teachers fold0=0, fold1=0, fold2=0, fold3=0, fold4=0; student=0"
+    }
+  ]
+}

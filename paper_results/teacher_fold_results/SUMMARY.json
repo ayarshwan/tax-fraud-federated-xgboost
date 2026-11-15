@@ -1,0 +1,43 @@
+{
+  "failed_mandatory": [],
+  "run_tag": "run1",
+  "stages": [
+    {
+      "detail": "xgboost 3.1.2 with USE_FEDERATED=True",
+      "seconds": 13.264,
+      "stage": "env",
+      "status": "PASS"
+    },
+    {
+      "detail": "55 passed in 7.03s",
+      "seconds": 10.934,
+      "stage": "tests",
+      "status": "PASS"
+    },
+    {
+      "detail": "5 checksum entries; 0 errors",
+      "seconds": 2.355,
+      "stage": "data",
+      "status": "PASS"
+    },
+    {
+      "detail": "preflight exited 0",
+      "seconds": 9.048,
+      "stage": "contract",
+      "status": "PASS"
+    },
+    {
+      "detail": "smoke exited 0",
+      "seconds": 6.452,
+      "stage": "smoke",
+      "status": "PASS"
+    },
+    {
+      "detail": "20260819=PASS (rc=0); 20260820=PASS (rc=0); 20260821=PASS (rc=0); 20260822=PASS (rc=0); 20260823=PASS (rc=0)",
+      "seconds": 1056.879,
+      "stage": "folds",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

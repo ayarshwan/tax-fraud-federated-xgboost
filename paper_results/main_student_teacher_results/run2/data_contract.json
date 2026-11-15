@@ -1,0 +1,77 @@
+{
+  "release_id": "release_f5259db6d22eca02",
+  "release_hash": "f5259db6d22eca02f4fdbb649df34a7a79b61671fb50876baf90ebbad2d0db2c",
+  "tax_units": 100000,
+  "states": [
+    "CA",
+    "FL",
+    "IL",
+    "NY",
+    "TX"
+  ],
+  "years": [
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "validation_passed": true,
+  "authoritative_release": false,
+  "rows": {
+    "train": 400000,
+    "validation": 100000,
+    "test": 200000
+  },
+  "manifest_path": "/kaggle/input/datasets/aya320230201/tax-fraud-v21-phase-b1-data/taxsyn_release_v21/shard=000/manifest.json",
+  "topology": "state5",
+  "feature_count": 141,
+  "split_years": {
+    "train": "2019-2022",
+    "validation": "2023",
+    "test": "2024-2025"
+  },
+  "latent_positive_prevalence": {
+    "train": 0.02212,
+    "validation": 0.03194,
+    "test": 0.0329
+  },
+  "operational_audits_train": 2360,
+  "operational_audit_positives_train": 47,
+  "operational_audit_by_client": {
+    "CA": {
+      "rows": 744,
+      "positives": 16,
+      "negatives": 728
+    },
+    "FL": {
+      "rows": 432,
+      "positives": 6,
+      "negatives": 426
+    },
+    "IL": {
+      "rows": 248,
+      "positives": 2,
+      "negatives": 246
+    },
+    "NY": {
+      "rows": 395,
+      "positives": 11,
+      "negatives": 384
+    },
+    "TX": {
+      "rows": 541,
+      "positives": 12,
+      "negatives": 529
+    }
+  },
+  "clients": [
+    "CA",
+    "FL",
+    "IL",
+    "NY",
+    "TX"
+  ]
+}

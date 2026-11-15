@@ -1,0 +1,252 @@
+{
+  "method": "CF-FSD (cross-fitted federated selective distillation)",
+  "global_model": "models/student.json",
+  "config": {
+    "run_name": "cf_fsd_state5_standard",
+    "tables": "/kaggle/input/datasets/aya320230201/tax-fraud-v21-phase-b1-data/taxsyn_release_v21/shard=000/tables",
+    "topology": "state5",
+    "seed": 20260819,
+    "folds": 5,
+    "teacher_rounds": 160,
+    "teacher_pos_scale": 1.0,
+    "student_rounds": 160,
+    "alpha": 0.05,
+    "ipw_clip_quantile": 0.975,
+    "pseudo_clip_quantile": 0.975,
+    "pseudo_normalize": false,
+    "xgb_params": {},
+    "job_timeout": 900.0,
+    "tls": null,
+    "release": {
+      "release_id": "release_f5259db6d22eca02",
+      "tax_units": 100000,
+      "rows": 700000,
+      "states": [
+        "CA",
+        "FL",
+        "IL",
+        "NY",
+        "TX"
+      ],
+      "years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    }
+  },
+  "config_sha256": "67bba136f1afb6f35f084f8afcd4bbb7e6cf6b4598b6c9c83395d3e988e61393",
+  "environment": {
+    "python": "3.13.15",
+    "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "xgboost": "3.1.2",
+    "xgboost_USE_FEDERATED": true,
+    "xgboost_USE_OPENMP": true,
+    "git_commit": null,
+    "git_dirty": false
+  },
+  "data_contract": {
+    "release_id": "release_f5259db6d22eca02",
+    "release_hash": "f5259db6d22eca02f4fdbb649df34a7a79b61671fb50876baf90ebbad2d0db2c",
+    "tax_units": 100000,
+    "states": [
+      "CA",
+      "FL",
+      "IL",
+      "NY",
+      "TX"
+    ],
+    "years": [
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "validation_passed": true,
+    "authoritative_release": false,
+    "rows": {
+      "train": 400000,
+      "validation": 100000,
+      "test": 200000
+    },
+    "manifest_path": "/kaggle/input/datasets/aya320230201/tax-fraud-v21-phase-b1-data/taxsyn_release_v21/shard=000/manifest.json",
+    "topology": "state5",
+    "feature_count": 141,
+    "split_years": {
+      "train": "2019-2022",
+      "validation": "2023",
+      "test": "2024-2025"
+    },
+    "latent_positive_prevalence": {
+      "train": 0.02212,
+      "validation": 0.03194,
+      "test": 0.0329
+    },
+    "operational_audits_train": 2360,
+    "operational_audit_positives_train": 47,
+    "operational_audit_by_client": {
+      "CA": {
+        "rows": 744,
+        "positives": 16,
+        "negatives": 728
+      },
+      "FL": {
+        "rows": 432,
+        "positives": 6,
+        "negatives": 426
+      },
+      "IL": {
+        "rows": 248,
+        "positives": 2,
+        "negatives": 246
+      },
+      "NY": {
+        "rows": 395,
+        "positives": 11,
+        "negatives": 384
+      },
+      "TX": {
+        "rows": 541,
+        "positives": 12,
+        "negatives": 529
+      }
+    },
+    "clients": [
+      "CA",
+      "FL",
+      "IL",
+      "NY",
+      "TX"
+    ]
+  },
+  "student_job": {
+    "job_id": "2b882cc4a4b9",
+    "port": 36633,
+    "world": 5,
+    "started_utc": "2026-10-20T16:48:08Z",
+    "seconds_total": 58.529,
+    "seconds_ready": 1.361,
+    "status": "ok",
+    "orphans_after_cleanup": 0,
+    "processes": [
+      {
+        "role": "server",
+        "pid": 22489,
+        "exit_code": -15,
+        "log": "/kaggle/working/b1_run2/run/logs/2b882cc4a4b9/server.log",
+        "killed": true
+      },
+      {
+        "role": "worker0",
+        "pid": 22511,
+        "exit_code": 0,
+        "log": "/kaggle/working/b1_run2/run/logs/2b882cc4a4b9/worker0.log",
+        "killed": false
+      },
+      {
+        "role": "worker1",
+        "pid": 22512,
+        "exit_code": 0,
+        "log": "/kaggle/working/b1_run2/run/logs/2b882cc4a4b9/worker1.log",
+        "killed": false
+      },
+      {
+        "role": "worker2",
+        "pid": 22513,
+        "exit_code": 0,
+        "log": "/kaggle/working/b1_run2/run/logs/2b882cc4a4b9/worker2.log",
+        "killed": false
+      },
+      {
+        "role": "worker3",
+        "pid": 22514,
+        "exit_code": 0,
+        "log": "/kaggle/working/b1_run2/run/logs/2b882cc4a4b9/worker3.log",
+        "killed": false
+      },
+      {
+        "role": "worker4",
+        "pid": 22515,
+        "exit_code": 0,
+        "log": "/kaggle/working/b1_run2/run/logs/2b882cc4a4b9/worker4.log",
+        "killed": false
+      }
+    ]
+  },
+  "timings_seconds": {
+    "data_s": 14.2,
+    "teachers_s": 162.4,
+    "student_s": 65.71,
+    "total_s": 245.56
+  },
+  "leakage_guards": [
+    "teacher f trains only on audited rows with audit_fold != f (asserted)",
+    "audited rows take strict out-of-fold teacher f score (assemble_base_scores)",
+    "unaudited rows take the mean of K teachers",
+    "latent labels used only in evaluation"
+  ],
+  "created_utc": "2026-10-20T16:49:08Z",
+  "artifacts": {
+    "models/teacher_fold0.json": {
+      "sha256": "8cde10e3bfc3c1407bffe84907b3288c2ade8cfb414d02a3959457540063d04b",
+      "bytes": 391155
+    },
+    "models/teacher_fold1.json": {
+      "sha256": "a4826f3e72ab5aa175dc8f3755d34f78ada4c8dbcb968f30931a22d8c702a3d6",
+      "bytes": 397568
+    },
+    "models/teacher_fold2.json": {
+      "sha256": "8559aa3db09d8a0eb93878985e2f55078eac8b443046b368100638e340d1b0e0",
+      "bytes": 398185
+    },
+    "models/teacher_fold3.json": {
+      "sha256": "55f9d0a82b209140422dd8e623a692cd064785c905d63d677a79a75345ec6568",
+      "bytes": 389952
+    },
+    "models/teacher_fold4.json": {
+      "sha256": "8d21ede21ef953c2ce1ceb4301a19f2458bacaccd179990d84114c5b0ba1802d",
+      "bytes": 368195
+    },
+    "models/student.json": {
+      "sha256": "a8907fe5ab9d6cdd8486ef5288ce3783d0e427dc35307af4801ce9b7c11b0f1d",
+      "bytes": 1203650
+    },
+    "teacher_scores.parquet": {
+      "sha256": "e1d95b4c3d3b5d033fa071ea84168123a13e2070c415710172e3c6719203512a",
+      "bytes": 13347215
+    },
+    "pseudo_targets.parquet": {
+      "sha256": "a3a1b8005fc8f8ac1f7c7dca256e47718d33bbfde9387f5e322d3de5dfce11a2",
+      "bytes": 6922371
+    },
+    "test_predictions.parquet": {
+      "sha256": "1117ffbcd8a8a4525ff75369a7435c7af33e55c3113372d76921820706569ad0",
+      "bytes": 2299257
+    },
+    "metrics.json": {
+      "sha256": "919da9522808a16bc4b55d84b4c01a25703bd9c63e84a1cff79e956bbfff7056",
+      "bytes": 2957
+    },
+    "teachers.json": {
+      "sha256": "c8e7259d7a14351c3db337c2ca453ead9a485032a31abb36ea4776bd8caaef00",
+      "bytes": 13394
+    },
+    "data_contract.json": {
+      "sha256": "cc03e63148c7510abe5cbb2ea21eeffce6c852c2e987b0909b6af69cd38fd69c",
+      "bytes": 1445
+    },
+    "run_config.json": {
+      "sha256": "f93e9f1bd9446c7381f0a4c7fffc31c736dff5c1c7b80591d3205e93c63b9ff6",
+      "bytes": 758
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "audited_by_client": {
+    "CA": {
+      "positives": 16,
+      "rows": 744
+    },
+    "FL": {
+      "positives": 6,
+      "rows": 432
+    },
+    "IL": {
+      "positives": 2,
+      "rows": 248
+    },
+    "NY": {
+      "positives": 11,
+      "rows": 395
+    },
+    "TX": {
+      "positives": 12,
+      "rows": 541
+    }
+  },
+  "audited_positives": 47,
+  "audited_rows": 2360,
+  "clients": [
+    "CA",
+    "FL",
+    "IL",
+    "NY",
+    "TX"
+  ],
+  "feature_count": 141,
+  "feature_names_sha256": "cffd200babd08f6f8621be49b82db0d1cd5675c0f42066af6fe4db8fd11d5ddc",
+  "mismatches": [],
+  "passed": true,
+  "rows": {
+    "test": 200000,
+    "train": 400000,
+    "validation": 100000
+  },
+  "states_in_panel": [
+    "CA",
+    "FL",
+    "IL",
+    "NY",
+    "TX"
+  ],
+  "test_keys_sha256": "372d079ad12c03b748b9bfd54b8e8fb9136cfa97a7c148dae69df74e04438f92",
+  "train_keys_sha256": "b9a27c5f90a474951f12dda563c0665878af0bb894fade7be56b5bc289b6762e",
+  "use_federated": true,
+  "xgboost_version": "3.1.2"
+}

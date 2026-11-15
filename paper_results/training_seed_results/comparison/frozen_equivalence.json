@@ -1,0 +1,136 @@
+{
+  "seed": 20260819,
+  "models": [
+    {
+      "model": "G_XGB_DIRECT",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\direct\\models\\direct.json",
+      "frozen_model": "phase_b2_outputs\\run1\\run\\models\\direct.json",
+      "seed_sha256": "f819d3f81a062d6a5c731ea52849fccdcc0311bf8adb70b063a0d65afb9ab767",
+      "frozen_sha256": "d2a8048d86a9d2e1c9770d4334cffc9290b007fc341d5604fb05cd69bed5e070",
+      "byte_equal": false,
+      "max_abs_score_difference": 3.5762786865234375e-07,
+      "verdict": "DIFFERENT"
+    },
+    {
+      "model": "student",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\cf_fsd\\models\\student.json",
+      "frozen_model": "kaggle_out\\run1_full\\b1_run1\\run\\models\\student.json",
+      "seed_sha256": "5012f844105e4d49bf87d264e354ccb008123144d27f985660488dada912bfc4",
+      "frozen_sha256": "a8907fe5ab9d6cdd8486ef5288ce3783d0e427dc35307af4801ce9b7c11b0f1d",
+      "byte_equal": false,
+      "max_abs_score_difference": 0.0004046335816383362,
+      "verdict": "DIFFERENT"
+    },
+    {
+      "model": "teacher_fold0",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\cf_fsd\\models\\teacher_fold0.json",
+      "frozen_model": "kaggle_out\\run1_full\\b1_run1\\run\\models\\teacher_fold0.json",
+      "seed_sha256": "8cde10e3bfc3c1407bffe84907b3288c2ade8cfb414d02a3959457540063d04b",
+      "frozen_sha256": "8cde10e3bfc3c1407bffe84907b3288c2ade8cfb414d02a3959457540063d04b",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "teacher_fold1",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\cf_fsd\\models\\teacher_fold1.json",
+      "frozen_model": "kaggle_out\\run1_full\\b1_run1\\run\\models\\teacher_fold1.json",
+      "seed_sha256": "9971fbea90b3bf3a1cf470a94758e6faa6a39c8ef9449e01eeb2b221843e5c77",
+      "frozen_sha256": "a4826f3e72ab5aa175dc8f3755d34f78ada4c8dbcb968f30931a22d8c702a3d6",
+      "byte_equal": false,
+      "max_abs_score_difference": 0.0004046335816383362,
+      "verdict": "DIFFERENT"
+    },
+    {
+      "model": "teacher_fold2",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\cf_fsd\\models\\teacher_fold2.json",
+      "frozen_model": "kaggle_out\\run1_full\\b1_run1\\run\\models\\teacher_fold2.json",
+      "seed_sha256": "8559aa3db09d8a0eb93878985e2f55078eac8b443046b368100638e340d1b0e0",
+      "frozen_sha256": "8559aa3db09d8a0eb93878985e2f55078eac8b443046b368100638e340d1b0e0",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "teacher_fold3",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\cf_fsd\\models\\teacher_fold3.json",
+      "frozen_model": "kaggle_out\\run1_full\\b1_run1\\run\\models\\teacher_fold3.json",
+      "seed_sha256": "55f9d0a82b209140422dd8e623a692cd064785c905d63d677a79a75345ec6568",
+      "frozen_sha256": "6ea7dfc0598bd1034f41f8fb80f44c12744b80388475ca6a878cb4349655f499",
+      "byte_equal": false,
+      "max_abs_score_difference": 0.0004046335816383362,
+      "verdict": "DIFFERENT"
+    },
+    {
+      "model": "teacher_fold4",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\cf_fsd\\models\\teacher_fold4.json",
+      "frozen_model": "kaggle_out\\run1_full\\b1_run1\\run\\models\\teacher_fold4.json",
+      "seed_sha256": "8d21ede21ef953c2ce1ceb4301a19f2458bacaccd179990d84114c5b0ba1802d",
+      "frozen_sha256": "8d21ede21ef953c2ce1ceb4301a19f2458bacaccd179990d84114c5b0ba1802d",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "C_XGB",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\b3\\models\\centralized.json",
+      "frozen_model": "phase_b3_outputs\\runA\\run\\models\\centralized.json",
+      "seed_sha256": "b69f2253dba731c95c685d11d7141ba7ccc5da8efce5e62c41df733831aac77c",
+      "frozen_sha256": "b69f2253dba731c95c685d11d7141ba7ccc5da8efce5e62c41df733831aac77c",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "L_XGB_CA",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\b3\\models\\local_CA.json",
+      "frozen_model": "phase_b3_outputs\\runA\\run\\models\\local_CA.json",
+      "seed_sha256": "f727b4c2411314c8a261d8ed905c7b74378acf88c43c3cd2c0ef800ea8e9f702",
+      "frozen_sha256": "f727b4c2411314c8a261d8ed905c7b74378acf88c43c3cd2c0ef800ea8e9f702",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "L_XGB_FL",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\b3\\models\\local_FL.json",
+      "frozen_model": "phase_b3_outputs\\runA\\run\\models\\local_FL.json",
+      "seed_sha256": "01722db79a18f0850fd446f054563d66c92446208b022ffd3687d07fa422ccef",
+      "frozen_sha256": "01722db79a18f0850fd446f054563d66c92446208b022ffd3687d07fa422ccef",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "L_XGB_IL",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\b3\\models\\local_IL.json",
+      "frozen_model": "phase_b3_outputs\\runA\\run\\models\\local_IL.json",
+      "seed_sha256": "edb7b0de41732e842b492b60b3a76b11233ee7dd9ab3e1eabeec8fbd0735427c",
+      "frozen_sha256": "edb7b0de41732e842b492b60b3a76b11233ee7dd9ab3e1eabeec8fbd0735427c",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "L_XGB_NY",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\b3\\models\\local_NY.json",
+      "frozen_model": "phase_b3_outputs\\runA\\run\\models\\local_NY.json",
+      "seed_sha256": "a39ac9b8a0c2a72badc6fff03536906ea76cf8151ff10ab8dfae1a5fdcee4393",
+      "frozen_sha256": "a39ac9b8a0c2a72badc6fff03536906ea76cf8151ff10ab8dfae1a5fdcee4393",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    },
+    {
+      "model": "L_XGB_TX",
+      "seed_model": "phase_b35_outputs\\seed_20260819\\b3\\models\\local_TX.json",
+      "frozen_model": "phase_b3_outputs\\runA\\run\\models\\local_TX.json",
+      "seed_sha256": "57142e56911fc1e10af64fa057148358e9515413193180846a8d30799a2ac563",
+      "frozen_sha256": "57142e56911fc1e10af64fa057148358e9515413193180846a8d30799a2ac563",
+      "byte_equal": true,
+      "max_abs_score_difference": null,
+      "verdict": "BYTE_IDENTICAL"
+    }
+  ],
+  "all_equivalent": false
+}

@@ -1,0 +1,141 @@
+{
+  "definitions": {
+    "across_seed_std": "Sample standard deviation (ddof=1); null when n=1.",
+    "missing_or_failed_seeds": "All requested seeds remain in seed-status denominators and are explicitly listed; metric n counts available numeric observations.",
+    "local_aggregate": "L_XGB aggregate values summarize five own-state AUPRCs per seed and are not pooled predictions.",
+    "paired_direction": "Differences are left minus right; lower is better for brier, state_auprc_std, and state_auprc_range, higher otherwise."
+  },
+  "requested_seeds": [
+    20260819,
+    20260820,
+    20260821,
+    20260822,
+    20260823
+  ],
+  "requested_seed_count": 5,
+  "all_seeds_ok": true,
+  "missing_seeds": [],
+  "failed_seeds": [],
+  "seeds": [
+    {
+      "seed": 20260819,
+      "present": true,
+      "record_status": "PASS",
+      "methods": {
+        "direct": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "cf_fsd": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "local_central": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        }
+      },
+      "all_methods_validated": true,
+      "record_ok": true
+    },
+    {
+      "seed": 20260820,
+      "present": true,
+      "record_status": "PASS",
+      "methods": {
+        "direct": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "cf_fsd": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "local_central": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        }
+      },
+      "all_methods_validated": true,
+      "record_ok": true
+    },
+    {
+      "seed": 20260821,
+      "present": true,
+      "record_status": "PASS",
+      "methods": {
+        "direct": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "cf_fsd": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "local_central": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        }
+      },
+      "all_methods_validated": true,
+      "record_ok": true
+    },
+    {
+      "seed": 20260822,
+      "present": true,
+      "record_status": "PASS",
+      "methods": {
+        "direct": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "cf_fsd": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "local_central": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        }
+      },
+      "all_methods_validated": true,
+      "record_ok": true
+    },
+    {
+      "seed": 20260823,
+      "present": true,
+      "record_status": "PASS",
+      "methods": {
+        "direct": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "cf_fsd": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        },
+        "local_central": {
+          "status": "PASS",
+          "validation_passed": true,
+          "failed_checks": []
+        }
+      },
+      "all_methods_validated": true,
+      "record_ok": true
+    }
+  ]
+}

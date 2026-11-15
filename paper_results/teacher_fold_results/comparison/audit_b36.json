@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "declared_fold_seeds",
+      "passed": true,
+      "detail": "declared and found fold seeds [20260819, 20260820, 20260821, 20260822, 20260823]"
+    },
+    {
+      "name": "training_seed_fixed",
+      "passed": true,
+      "detail": "fixed training seed 20260819; verified 50 teacher/model seed fields"
+    },
+    {
+      "name": "fold_seed_recomputation",
+      "passed": true,
+      "detail": "recomputed 2360 audited assignments for 5 fold seeds"
+    },
+    {
+      "name": "original_seed_equals_frozen_b1",
+      "passed": true,
+      "detail": "400000 ordered fold values exactly equal frozen B1"
+    },
+    {
+      "name": "folds_differ_across_seeds",
+      "passed": true,
+      "detail": "different-fold fractions: 20260819/20260820=0.806780, 20260819/20260821=0.806780, 20260819/20260822=0.819068, 20260819/20260823=0.801271, 20260820/20260821=0.802542, 20260820/20260822=0.790254, 20260820/20260823=0.796610, 20260821/20260822=0.789831, 20260821/20260823=0.795339, 20260822/20260823=0.776695"
+    },
+    {
+      "name": "fold_validity",
+      "passed": true,
+      "detail": "20260819: counts=[474, 473, 472, 471, 470], positives=[13, 10, 8, 8, 8] (min=8, max=13); 20260820: counts=[474, 473, 472, 471, 470], positives=[13, 10, 8, 8, 8] (min=8, max=13); 20260821: counts=[474, 473, 472, 471, 470], positives=[13, 10, 8, 8, 8] (min=8, max=13); 20260822: counts=[474, 473, 472, 471, 470], positives=[13, 10, 8, 8, 8] (min=8, max=13); 20260823: counts=[474, 473, 472, 471, 470], positives=[13, 10, 8, 8, 8] (min=8, max=13)"
+    },
+    {
+      "name": "teacher_exclusion",
+      "passed": true,
+      "detail": "verified exclusion counts and hashes for 25 teachers"
+    },
+    {
+      "name": "only_fold_seed_varies",
+      "passed": true,
+      "detail": "configs, contracts, 141 features, hyperparameters, and test key order match across 5 runs"
+    },
+    {
+      "name": "environment_constant",
+      "passed": true,
+      "detail": "environment constant across 5 runs; XGBoost 3.1.2 federated"
+    },
+    {
+      "name": "fold_seed_has_effect",
+      "passed": true,
+      "detail": "distinct hashes: teacher_fold0=5, teacher_fold1=5, teacher_fold2=5, teacher_fold3=5, teacher_fold4=5, student=5"
+    },
+    {
+      "name": "completion_and_validation",
+      "passed": true,
+      "detail": "5 runs passed validation with successful student jobs and five teachers"
+    },
+    {
+      "name": "frozen_untouched",
+      "passed": true,
+      "detail": "verified 20 frozen hashes (B1=13, B2=7, B3.5 skipped)"
+    },
+    {
+      "name": "original_seed_matches_b35",
+      "passed": true,
+      "detail": "folds identical; AUPRC delta=5.447163276e-10; max abs prediction difference=5.96046447754e-08"
+    }
+  ]
+}

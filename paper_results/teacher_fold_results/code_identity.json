@@ -1,0 +1,12 @@
+{
+  "built_utc": "2026-10-23T22:21:49.495110+00:00",
+  "checksum_passed": true,
+  "code_sha256_digest": "f82189fbad9353ed96629961299fb55592359058ddb5d5532ef8dd6434c5855b",
+  "code_sha256_file_sha256": "f82189fbad9353ed96629961299fb55592359058ddb5d5532ef8dd6434c5855b",
+  "computed_code_sha256_digest": "f82189fbad9353ed96629961299fb55592359058ddb5d5532ef8dd6434c5855b",
+  "errors": [],
+  "file_count": 133,
+  "git_branch": "phase-b1-cf-fsd",
+  "git_commit": "45bfd26ec80409c8ce8246801a591f6ea3bcd239",
+  "git_dirty": true
+}

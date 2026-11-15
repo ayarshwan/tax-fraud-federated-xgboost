@@ -1,0 +1,55 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "declared_seeds",
+      "passed": true,
+      "detail": "declared and found seeds [20260819, 20260820, 20260821, 20260822, 20260823]; fold_seed 20260819"
+    },
+    {
+      "name": "seed_recorded_everywhere",
+      "passed": true,
+      "detail": "verified 120 model-level seed fields plus configs and manifests"
+    },
+    {
+      "name": "cf_fsd_folds_fixed_across_seeds",
+      "passed": true,
+      "detail": "identical ordered assignments and counts across 5 seeds"
+    },
+    {
+      "name": "cf_fsd_folds_equal_frozen_b1",
+      "passed": true,
+      "detail": "all 5 seed runs exactly match frozen B1 key order and folds"
+    },
+    {
+      "name": "fold_seed_independent_recomputation",
+      "passed": true,
+      "detail": "2360 audited folds recomputed; fold_seed+1 differs at 1904 rows"
+    },
+    {
+      "name": "only_seed_varies",
+      "passed": true,
+      "detail": "21 config, contract, and parameter groups are constant after allowed removals"
+    },
+    {
+      "name": "environment_constant",
+      "passed": true,
+      "detail": "environment constant across 5 seeds and all methods; 5 seed-level environment.json files checked; XGBoost 3.1.2 federated"
+    },
+    {
+      "name": "seed_has_effect",
+      "passed": true,
+      "detail": "distinct hashes: cf_fsd/student=5, cf_fsd/teacher_fold0=5, cf_fsd/teacher_fold1=5, cf_fsd/teacher_fold2=5, cf_fsd/teacher_fold3=5, cf_fsd/teacher_fold4=5, direct/direct=5, local_central/CA=5, local_central/FL=5, local_central/IL=5, local_central/NY=5, local_central/TX=5, local_central/centralized=5"
+    },
+    {
+      "name": "completion_and_validation",
+      "passed": true,
+      "detail": "5 seeds passed validation; direct=1 and CF-FSD=6 federated jobs per seed"
+    },
+    {
+      "name": "frozen_runs_untouched",
+      "passed": true,
+      "detail": "verified 33 frozen artifact hashes from B1/B2/B3 manifests"
+    }
+  ]
+}

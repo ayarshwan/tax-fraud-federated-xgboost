@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "artifacts_present",
+      "passed": true,
+      "detail": "all 14 required artifacts present"
+    },
+    {
+      "name": "manifest_checksums",
+      "passed": true,
+      "detail": "verified sha256 and bytes for 13 manifested artifacts"
+    },
+    {
+      "name": "phase_isolation",
+      "passed": true,
+      "detail": "no B1/B2 artifacts or federated job records"
+    },
+    {
+      "name": "contract_and_split_counts",
+      "passed": true,
+      "detail": "rows {'train': 400000, 'validation': 100000, 'test': 200000}; 141 features; clients ['CA', 'FL', 'IL', 'NY', 'TX']"
+    },
+    {
+      "name": "training_rows_are_operational_audits",
+      "passed": true,
+      "detail": "exactly 2360 unique operational audits"
+    },
+    {
+      "name": "labels_and_weights",
+      "passed": true,
+      "detail": "2360 labels, propensities, local IPWs, and pooled IPWs reproduced"
+    },
+    {
+      "name": "local_isolation_and_counts",
+      "passed": true,
+      "detail": "five isolated state counts and pooled count validated (2360 total)"
+    },
+    {
+      "name": "no_leakage",
+      "passed": true,
+      "detail": "141 predictors validated; evaluator columns confined to predictions"
+    },
+    {
+      "name": "model_artifacts",
+      "passed": true,
+      "detail": "six binary-logistic models, params, trees, sizes, and hashes validated"
+    },
+    {
+      "name": "models_reproduce_scores",
+      "passed": true,
+      "detail": "six score vectors reproduced; max abs diff 2.98023224e-08"
+    },
+    {
+      "name": "metrics_recomputed",
+      "passed": true,
+      "detail": "local own/cross-state/aggregate and centralized test metrics recomputed"
+    },
+    {
+      "name": "independent_retrain",
+      "passed": true,
+      "detail": "skipped (not requested)"
+    }
+  ]
+}

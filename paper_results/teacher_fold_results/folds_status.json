@@ -1,0 +1,32 @@
+[
+  {
+    "fold_seed": 20260819,
+    "returncode": 0,
+    "seconds": 212.756,
+    "status": "PASS"
+  },
+  {
+    "fold_seed": 20260820,
+    "returncode": 0,
+    "seconds": 210.212,
+    "status": "PASS"
+  },
+  {
+    "fold_seed": 20260821,
+    "returncode": 0,
+    "seconds": 209.942,
+    "status": "PASS"
+  },
+  {
+    "fold_seed": 20260822,
+    "returncode": 0,
+    "seconds": 211.564,
+    "status": "PASS"
+  },
+  {
+    "fold_seed": 20260823,
+    "returncode": 0,
+    "seconds": 212.404,
+    "status": "PASS"
+  }
+]

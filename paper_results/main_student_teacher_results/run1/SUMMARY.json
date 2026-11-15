@@ -1,0 +1,49 @@
+{
+  "failed_mandatory": [],
+  "run_tag": "run1",
+  "stages": [
+    {
+      "detail": "xgboost 3.1.2 with USE_FEDERATED=True",
+      "seconds": 14.795,
+      "stage": "env",
+      "status": "PASS"
+    },
+    {
+      "detail": "92 passed, 1 skipped in 73.27s (0:01:13)",
+      "seconds": 76.729,
+      "stage": "tests",
+      "status": "PASS"
+    },
+    {
+      "detail": "5 checksum entries; 0 errors",
+      "seconds": 2.459,
+      "stage": "data",
+      "status": "PASS"
+    },
+    {
+      "detail": "exit code 0",
+      "seconds": 8.036,
+      "stage": "smoke",
+      "status": "PASS"
+    },
+    {
+      "detail": "exit code 0",
+      "seconds": 45.024,
+      "stage": "stress",
+      "status": "PASS"
+    },
+    {
+      "detail": "exit code 0",
+      "seconds": 445.253,
+      "stage": "hang",
+      "status": "PASS"
+    },
+    {
+      "detail": "training and output validation passed",
+      "seconds": 301.77,
+      "stage": "full",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

@@ -1,0 +1,187 @@
+{
+  "run_a": "D:\\taxfraudflpaper_claude\\phase_b2_outputs\\run1\\run",
+  "run_b": "D:\\taxfraudflpaper_claude\\phase_b2_outputs\\run2\\run",
+  "artifacts": [
+    {
+      "path": "data_contract.json",
+      "sha256_equal": true,
+      "bytes_equal": true,
+      "bytes_a": 1788,
+      "bytes_b": 1788
+    },
+    {
+      "path": "direct_training.json",
+      "sha256_equal": false,
+      "bytes_equal": false,
+      "bytes_a": 2798,
+      "bytes_b": 2792
+    },
+    {
+      "path": "direct_training_rows.parquet",
+      "sha256_equal": true,
+      "bytes_equal": true,
+      "bytes_a": 63166,
+      "bytes_b": 63166
+    },
+    {
+      "path": "metrics.json",
+      "sha256_equal": true,
+      "bytes_equal": true,
+      "bytes_a": 2988,
+      "bytes_b": 2988
+    },
+    {
+      "path": "models/direct.json",
+      "sha256_equal": true,
+      "bytes_equal": true,
+      "bytes_a": 421785,
+      "bytes_b": 421785
+    },
+    {
+      "path": "run_config.json",
+      "sha256_equal": true,
+      "bytes_equal": true,
+      "bytes_a": 1553,
+      "bytes_b": 1553
+    },
+    {
+      "path": "test_predictions.parquet",
+      "sha256_equal": true,
+      "bytes_equal": true,
+      "bytes_a": 2391984,
+      "bytes_b": 2391984
+    }
+  ],
+  "models": {
+    "models/direct.json": {
+      "sha256_equal": true,
+      "float_only": false,
+      "differing_leaf_count": 0,
+      "differing_scalar_leaves": []
+    }
+  },
+  "parquet": {
+    "direct_training_rows.parquet": {
+      "same_columns": true,
+      "columns_a": [
+        "tax_unit_id",
+        "tax_year",
+        "state",
+        "client_id",
+        "observed_label",
+        "propensity",
+        "weight"
+      ],
+      "columns_b": [
+        "tax_unit_id",
+        "tax_year",
+        "state",
+        "client_id",
+        "observed_label",
+        "propensity",
+        "weight"
+      ],
+      "same_row_count": true,
+      "rows_a": 2360,
+      "rows_b": 2360,
+      "max_abs_difference_by_numeric_column": {
+        "tax_year": 0.0,
+        "observed_label": 0.0,
+        "propensity": 0.0,
+        "weight": 0.0
+      }
+    },
+    "test_predictions.parquet": {
+      "same_columns": true,
+      "columns_a": [
+        "tax_unit_id",
+        "tax_year",
+        "state",
+        "client_id",
+        "latent_positive_gap",
+        "true_tax_gap_amount",
+        "panel_weight",
+        "score"
+      ],
+      "columns_b": [
+        "tax_unit_id",
+        "tax_year",
+        "state",
+        "client_id",
+        "latent_positive_gap",
+        "true_tax_gap_amount",
+        "panel_weight",
+        "score"
+      ],
+      "same_row_count": true,
+      "rows_a": 200000,
+      "rows_b": 200000,
+      "max_abs_difference_by_numeric_column": {
+        "tax_year": 0.0,
+        "latent_positive_gap": 0.0,
+        "true_tax_gap_amount": 0.0,
+        "panel_weight": 0.0,
+        "score": 0.0
+      }
+    }
+  },
+  "metrics": {
+    "exact_equal": true,
+    "max_abs_numeric_leaf_difference": 0.0,
+    "missing_leaf_paths": []
+  },
+  "manifest": {
+    "config_sha256_equal": true,
+    "data_contract_equal": true,
+    "environment_equal": true,
+    "environment_a": {
+      "python": "3.13.15",
+      "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "xgboost": "3.1.2",
+      "xgboost_USE_FEDERATED": true
+    },
+    "environment_b": {
+      "python": "3.13.15",
+      "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "xgboost": "3.1.2",
+      "xgboost_USE_FEDERATED": true
+    },
+    "model_size_equal": true,
+    "timings": {
+      "data_s": {
+        "run_a": 14.3,
+        "run_b": 14.93,
+        "difference_b_minus_a": 0.629999999999999
+      },
+      "predict_s": {
+        "run_a": 1.27,
+        "run_b": 1.21,
+        "difference_b_minus_a": -0.06000000000000005
+      },
+      "total_s": {
+        "run_a": 51.32,
+        "run_b": 56.04,
+        "difference_b_minus_a": 4.719999999999999
+      },
+      "train_s": {
+        "run_a": 35.02,
+        "run_b": 39.16,
+        "difference_b_minus_a": 4.1399999999999935
+      }
+    }
+  },
+  "ignored_timing_artifacts": [
+    "direct_training.json"
+  ],
+  "max_abs_prediction_diff": 0.0,
+  "verdict": "EXACT_MATCH",
+  "explanation": [
+    "All common non-timing artifacts are byte-identical; prediction scores are exact.",
+    "Manifest timing differences are informational and do not determine the verdict.",
+    "Timing-only artifact differences ignored: direct_training.json"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "errors": [],
+  "files": [
+    {
+      "actual": "3d176e5ba4f8f0cc5b87591ae17a7e6d1d98980804be1b223b4fae01c4531b10",
+      "expected": "3d176e5ba4f8f0cc5b87591ae17a7e6d1d98980804be1b223b4fae01c4531b10",
+      "path": "taxsyn_release_v21/shard=000/dataset-release.v1.json",
+      "status": "PASS"
+    },
+    {
+      "actual": "4a7c7db332043144c3e0e39b008fd068531c6e897ac69a3543f0b770b208f331",
+      "expected": "4a7c7db332043144c3e0e39b008fd068531c6e897ac69a3543f0b770b208f331",
+      "path": "taxsyn_release_v21/shard=000/manifest.json",
+      "status": "PASS"
+    },
+    {
+      "actual": "a2070fa1fefd8ae86dc00e71859ce9a97ddd78963753ccd4b858ca311336516d",
+      "expected": "a2070fa1fefd8ae86dc00e71859ce9a97ddd78963753ccd4b858ca311336516d",
+      "path": "taxsyn_release_v21/shard=000/tables/flat_features.parquet",
+      "status": "PASS"
+    },
+    {
+      "actual": "fe372570be55772e14e003228887dcaf6a9eacfd35bb66732605e6373723d73a",
+      "expected": "fe372570be55772e14e003228887dcaf6a9eacfd35bb66732605e6373723d73a",
+      "path": "taxsyn_release_v21/shard=000/tables/labels_latent.parquet",
+      "status": "PASS"
+    },
+    {
+      "actual": "3921cf3a181716a1e8f8f3c9d2cc31b614a0721afd033b0a336feda71dd85bfb",
+      "expected": "3921cf3a181716a1e8f8f3c9d2cc31b614a0721afd033b0a336feda71dd85bfb",
+      "path": "taxsyn_release_v21/shard=000/tables/labels_observed.parquet",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

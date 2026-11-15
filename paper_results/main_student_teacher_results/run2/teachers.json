@@ -1,0 +1,537 @@
+[
+  {
+    "fold": 0,
+    "clients": {
+      "CA": {
+        "rows": 595,
+        "positives": 12,
+        "negatives": 583
+      },
+      "FL": {
+        "rows": 345,
+        "positives": 4,
+        "negatives": 341
+      },
+      "IL": {
+        "rows": 198,
+        "positives": 1,
+        "negatives": 197
+      },
+      "NY": {
+        "rows": 316,
+        "positives": 8,
+        "negatives": 308
+      },
+      "TX": {
+        "rows": 432,
+        "positives": 9,
+        "negatives": 423
+      }
+    },
+    "training_audited_rows": 1886,
+    "held_out_audited_rows": 474,
+    "held_out_fold_excluded": 0,
+    "rounds": 160,
+    "params": {
+      "objective": "binary:logistic",
+      "eval_metric": "logloss",
+      "tree_method": "hist",
+      "max_depth": 6,
+      "eta": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "min_child_weight": 2.0,
+      "lambda": 1.0,
+      "nthread": 2,
+      "seed": 20260819,
+      "scale_pos_weight": 1.0
+    },
+    "ipw_clip_quantile": 0.975,
+    "seed": 20260819,
+    "seconds": 34.0,
+    "artifact": "models/teacher_fold0.json",
+    "sha256": "8cde10e3bfc3c1407bffe84907b3288c2ade8cfb414d02a3959457540063d04b",
+    "job": {
+      "job_id": "37008a70fa75",
+      "port": 59363,
+      "world": 5,
+      "started_utc": "2026-10-20T16:45:17Z",
+      "seconds_total": 33.151,
+      "seconds_ready": 1.413,
+      "status": "ok",
+      "orphans_after_cleanup": 0,
+      "processes": [
+        {
+          "role": "server",
+          "pid": 63,
+          "exit_code": -15,
+          "log": "/kaggle/working/b1_run2/run/logs/37008a70fa75/server.log",
+          "killed": true
+        },
+        {
+          "role": "worker0",
+          "pid": 85,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/37008a70fa75/worker0.log",
+          "killed": false
+        },
+        {
+          "role": "worker1",
+          "pid": 86,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/37008a70fa75/worker1.log",
+          "killed": false
+        },
+        {
+          "role": "worker2",
+          "pid": 87,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/37008a70fa75/worker2.log",
+          "killed": false
+        },
+        {
+          "role": "worker3",
+          "pid": 88,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/37008a70fa75/worker3.log",
+          "killed": false
+        },
+        {
+          "role": "worker4",
+          "pid": 89,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/37008a70fa75/worker4.log",
+          "killed": false
+        }
+      ]
+    }
+  },
+  {
+    "fold": 1,
+    "clients": {
+      "CA": {
+        "rows": 595,
+        "positives": 13,
+        "negatives": 582
+      },
+      "FL": {
+        "rows": 345,
+        "positives": 5,
+        "negatives": 340
+      },
+      "IL": {
+        "rows": 198,
+        "positives": 1,
+        "negatives": 197
+      },
+      "NY": {
+        "rows": 316,
+        "positives": 9,
+        "negatives": 307
+      },
+      "TX": {
+        "rows": 433,
+        "positives": 9,
+        "negatives": 424
+      }
+    },
+    "training_audited_rows": 1887,
+    "held_out_audited_rows": 473,
+    "held_out_fold_excluded": 1,
+    "rounds": 160,
+    "params": {
+      "objective": "binary:logistic",
+      "eval_metric": "logloss",
+      "tree_method": "hist",
+      "max_depth": 6,
+      "eta": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "min_child_weight": 2.0,
+      "lambda": 1.0,
+      "nthread": 2,
+      "seed": 20260819,
+      "scale_pos_weight": 1.0
+    },
+    "ipw_clip_quantile": 0.975,
+    "seed": 20260819,
+    "seconds": 32.55,
+    "artifact": "models/teacher_fold1.json",
+    "sha256": "a4826f3e72ab5aa175dc8f3755d34f78ada4c8dbcb968f30931a22d8c702a3d6",
+    "job": {
+      "job_id": "dcbc9299ec07",
+      "port": 55569,
+      "world": 5,
+      "started_utc": "2026-10-20T16:45:51Z",
+      "seconds_total": 31.705,
+      "seconds_ready": 1.464,
+      "status": "ok",
+      "orphans_after_cleanup": 0,
+      "processes": [
+        {
+          "role": "server",
+          "pid": 4566,
+          "exit_code": -15,
+          "log": "/kaggle/working/b1_run2/run/logs/dcbc9299ec07/server.log",
+          "killed": true
+        },
+        {
+          "role": "worker0",
+          "pid": 4588,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/dcbc9299ec07/worker0.log",
+          "killed": false
+        },
+        {
+          "role": "worker1",
+          "pid": 4589,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/dcbc9299ec07/worker1.log",
+          "killed": false
+        },
+        {
+          "role": "worker2",
+          "pid": 4590,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/dcbc9299ec07/worker2.log",
+          "killed": false
+        },
+        {
+          "role": "worker3",
+          "pid": 4591,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/dcbc9299ec07/worker3.log",
+          "killed": false
+        },
+        {
+          "role": "worker4",
+          "pid": 4592,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/dcbc9299ec07/worker4.log",
+          "killed": false
+        }
+      ]
+    }
+  },
+  {
+    "fold": 2,
+    "clients": {
+      "CA": {
+        "rows": 595,
+        "positives": 13,
+        "negatives": 582
+      },
+      "FL": {
+        "rows": 346,
+        "positives": 5,
+        "negatives": 341
+      },
+      "IL": {
+        "rows": 198,
+        "positives": 2,
+        "negatives": 196
+      },
+      "NY": {
+        "rows": 316,
+        "positives": 9,
+        "negatives": 307
+      },
+      "TX": {
+        "rows": 433,
+        "positives": 10,
+        "negatives": 423
+      }
+    },
+    "training_audited_rows": 1888,
+    "held_out_audited_rows": 472,
+    "held_out_fold_excluded": 2,
+    "rounds": 160,
+    "params": {
+      "objective": "binary:logistic",
+      "eval_metric": "logloss",
+      "tree_method": "hist",
+      "max_depth": 6,
+      "eta": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "min_child_weight": 2.0,
+      "lambda": 1.0,
+      "nthread": 2,
+      "seed": 20260819,
+      "scale_pos_weight": 1.0
+    },
+    "ipw_clip_quantile": 0.975,
+    "seed": 20260819,
+    "seconds": 32.21,
+    "artifact": "models/teacher_fold2.json",
+    "sha256": "8559aa3db09d8a0eb93878985e2f55078eac8b443046b368100638e340d1b0e0",
+    "job": {
+      "job_id": "f22c36d3d08a",
+      "port": 40177,
+      "world": 5,
+      "started_utc": "2026-10-20T16:46:24Z",
+      "seconds_total": 31.366,
+      "seconds_ready": 1.361,
+      "status": "ok",
+      "orphans_after_cleanup": 0,
+      "processes": [
+        {
+          "role": "server",
+          "pid": 9042,
+          "exit_code": -15,
+          "log": "/kaggle/working/b1_run2/run/logs/f22c36d3d08a/server.log",
+          "killed": true
+        },
+        {
+          "role": "worker0",
+          "pid": 9064,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f22c36d3d08a/worker0.log",
+          "killed": false
+        },
+        {
+          "role": "worker1",
+          "pid": 9065,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f22c36d3d08a/worker1.log",
+          "killed": false
+        },
+        {
+          "role": "worker2",
+          "pid": 9066,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f22c36d3d08a/worker2.log",
+          "killed": false
+        },
+        {
+          "role": "worker3",
+          "pid": 9067,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f22c36d3d08a/worker3.log",
+          "killed": false
+        },
+        {
+          "role": "worker4",
+          "pid": 9068,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f22c36d3d08a/worker4.log",
+          "killed": false
+        }
+      ]
+    }
+  },
+  {
+    "fold": 3,
+    "clients": {
+      "CA": {
+        "rows": 595,
+        "positives": 13,
+        "negatives": 582
+      },
+      "FL": {
+        "rows": 346,
+        "positives": 5,
+        "negatives": 341
+      },
+      "IL": {
+        "rows": 199,
+        "positives": 2,
+        "negatives": 197
+      },
+      "NY": {
+        "rows": 316,
+        "positives": 9,
+        "negatives": 307
+      },
+      "TX": {
+        "rows": 433,
+        "positives": 10,
+        "negatives": 423
+      }
+    },
+    "training_audited_rows": 1889,
+    "held_out_audited_rows": 471,
+    "held_out_fold_excluded": 3,
+    "rounds": 160,
+    "params": {
+      "objective": "binary:logistic",
+      "eval_metric": "logloss",
+      "tree_method": "hist",
+      "max_depth": 6,
+      "eta": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "min_child_weight": 2.0,
+      "lambda": 1.0,
+      "nthread": 2,
+      "seed": 20260819,
+      "scale_pos_weight": 1.0
+    },
+    "ipw_clip_quantile": 0.975,
+    "seed": 20260819,
+    "seconds": 31.76,
+    "artifact": "models/teacher_fold3.json",
+    "sha256": "55f9d0a82b209140422dd8e623a692cd064785c905d63d677a79a75345ec6568",
+    "job": {
+      "job_id": "f07236ff4c07",
+      "port": 59831,
+      "world": 5,
+      "started_utc": "2026-10-20T16:46:56Z",
+      "seconds_total": 30.927,
+      "seconds_ready": 1.361,
+      "status": "ok",
+      "orphans_after_cleanup": 0,
+      "processes": [
+        {
+          "role": "server",
+          "pid": 13530,
+          "exit_code": -15,
+          "log": "/kaggle/working/b1_run2/run/logs/f07236ff4c07/server.log",
+          "killed": true
+        },
+        {
+          "role": "worker0",
+          "pid": 13552,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f07236ff4c07/worker0.log",
+          "killed": false
+        },
+        {
+          "role": "worker1",
+          "pid": 13553,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f07236ff4c07/worker1.log",
+          "killed": false
+        },
+        {
+          "role": "worker2",
+          "pid": 13554,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f07236ff4c07/worker2.log",
+          "killed": false
+        },
+        {
+          "role": "worker3",
+          "pid": 13555,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f07236ff4c07/worker3.log",
+          "killed": false
+        },
+        {
+          "role": "worker4",
+          "pid": 13556,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/f07236ff4c07/worker4.log",
+          "killed": false
+        }
+      ]
+    }
+  },
+  {
+    "fold": 4,
+    "clients": {
+      "CA": {
+        "rows": 596,
+        "positives": 13,
+        "negatives": 583
+      },
+      "FL": {
+        "rows": 346,
+        "positives": 5,
+        "negatives": 341
+      },
+      "IL": {
+        "rows": 199,
+        "positives": 2,
+        "negatives": 197
+      },
+      "NY": {
+        "rows": 316,
+        "positives": 9,
+        "negatives": 307
+      },
+      "TX": {
+        "rows": 433,
+        "positives": 10,
+        "negatives": 423
+      }
+    },
+    "training_audited_rows": 1890,
+    "held_out_audited_rows": 470,
+    "held_out_fold_excluded": 4,
+    "rounds": 160,
+    "params": {
+      "objective": "binary:logistic",
+      "eval_metric": "logloss",
+      "tree_method": "hist",
+      "max_depth": 6,
+      "eta": 0.05,
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "min_child_weight": 2.0,
+      "lambda": 1.0,
+      "nthread": 2,
+      "seed": 20260819,
+      "scale_pos_weight": 1.0
+    },
+    "ipw_clip_quantile": 0.975,
+    "seed": 20260819,
+    "seconds": 31.88,
+    "artifact": "models/teacher_fold4.json",
+    "sha256": "8d21ede21ef953c2ce1ceb4301a19f2458bacaccd179990d84114c5b0ba1802d",
+    "job": {
+      "job_id": "959285df38d3",
+      "port": 58289,
+      "world": 5,
+      "started_utc": "2026-10-20T16:47:28Z",
+      "seconds_total": 31.057,
+      "seconds_ready": 1.362,
+      "status": "ok",
+      "orphans_after_cleanup": 0,
+      "processes": [
+        {
+          "role": "server",
+          "pid": 18013,
+          "exit_code": -15,
+          "log": "/kaggle/working/b1_run2/run/logs/959285df38d3/server.log",
+          "killed": true
+        },
+        {
+          "role": "worker0",
+          "pid": 18035,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/959285df38d3/worker0.log",
+          "killed": false
+        },
+        {
+          "role": "worker1",
+          "pid": 18036,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/959285df38d3/worker1.log",
+          "killed": false
+        },
+        {
+          "role": "worker2",
+          "pid": 18037,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/959285df38d3/worker2.log",
+          "killed": false
+        },
+        {
+          "role": "worker3",
+          "pid": 18038,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/959285df38d3/worker3.log",
+          "killed": false
+        },
+        {
+          "role": "worker4",
+          "pid": 18039,
+          "exit_code": 0,
+          "log": "/kaggle/working/b1_run2/run/logs/959285df38d3/worker4.log",
+          "killed": false
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "failed_mandatory": [],
+  "run_tag": "run2",
+  "stages": [
+    {
+      "detail": "xgboost 3.1.2 with USE_FEDERATED=True",
+      "seconds": 14.905,
+      "stage": "env",
+      "status": "PASS"
+    },
+    {
+      "detail": "5 checksum entries; 0 errors",
+      "seconds": 0.961,
+      "stage": "data",
+      "status": "PASS"
+    },
+    {
+      "detail": "training and output validation passed",
+      "seconds": 285.263,
+      "stage": "full",
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS"
+}

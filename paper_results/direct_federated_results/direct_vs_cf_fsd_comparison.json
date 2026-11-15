@@ -1,0 +1,637 @@
+{
+  "cf_run": "D:\\taxfraudflpaper_claude\\kaggle_out\\run1_full\\b1_run1\\run",
+  "direct_run": "D:\\taxfraudflpaper_claude\\phase_b2_outputs\\run1\\run",
+  "comparable": true,
+  "preconditions": [
+    {
+      "name": "release_id",
+      "passed": true,
+      "detail": "B1='release_f5259db6d22eca02'; B2='release_f5259db6d22eca02'"
+    },
+    {
+      "name": "rows.train",
+      "passed": true,
+      "detail": "B1=400000; B2=400000"
+    },
+    {
+      "name": "rows.validation",
+      "passed": true,
+      "detail": "B1=100000; B2=100000"
+    },
+    {
+      "name": "rows.test",
+      "passed": true,
+      "detail": "B1=200000; B2=200000"
+    },
+    {
+      "name": "feature_count",
+      "passed": true,
+      "detail": "B1=141; B2=141"
+    },
+    {
+      "name": "feature_names_sha256",
+      "passed": true,
+      "detail": "not recorded in B1"
+    },
+    {
+      "name": "train_keys_sha256",
+      "passed": true,
+      "detail": "not recorded in B1"
+    },
+    {
+      "name": "test_keys_sha256",
+      "passed": true,
+      "detail": "not recorded in B1"
+    },
+    {
+      "name": "test_key_order",
+      "passed": true,
+      "detail": "identical ordered keys=True; rows B1=200000, B2=200000"
+    },
+    {
+      "name": "clients",
+      "passed": true,
+      "detail": "B1=['CA', 'FL', 'IL', 'NY', 'TX']; B2=['CA', 'FL', 'IL', 'NY', 'TX']"
+    },
+    {
+      "name": "operational_audits_train",
+      "passed": true,
+      "detail": "B1=2360; B2=2360"
+    },
+    {
+      "name": "operational_audit_positives_train",
+      "passed": true,
+      "detail": "B1=47; B2=47"
+    },
+    {
+      "name": "xgboost_version",
+      "passed": true,
+      "detail": "B1='3.1.2'; B2='3.1.2'"
+    },
+    {
+      "name": "xgboost_USE_FEDERATED",
+      "passed": true,
+      "detail": "B1=True; B2=True"
+    },
+    {
+      "name": "seed",
+      "passed": true,
+      "detail": "B1=20260819; B2=20260819"
+    }
+  ],
+  "recompute_check": {
+    "cf_fsd": {
+      "max_abs_discrepancy": 2.220446049250313e-16,
+      "passed": true,
+      "mismatch_paths": []
+    },
+    "direct": {
+      "max_abs_discrepancy": 2.220446049250313e-16,
+      "passed": true,
+      "mismatch_paths": []
+    }
+  },
+  "rows": [
+    {
+      "group": "overall",
+      "metric": "auprc",
+      "direct": 0.487469658438581,
+      "cf_fsd": 0.49820726962769585,
+      "abs_diff": 0.01073761118911487,
+      "rel_diff_pct": 2.2027240061481206,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "overall",
+      "metric": "auroc",
+      "direct": 0.8259687659324535,
+      "cf_fsd": 0.7930654850993641,
+      "abs_diff": -0.032903280833089354,
+      "rel_diff_pct": -3.983598677117548,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "overall",
+      "metric": "brier",
+      "direct": 0.01922103879898146,
+      "cf_fsd": 0.019854634233519075,
+      "abs_diff": 0.0006335954345376149,
+      "rel_diff_pct": 3.296364162020159,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "top1pct",
+      "metric": "precision",
+      "direct": 0.9943666051751048,
+      "cf_fsd": 1.0,
+      "abs_diff": 0.0056333948248952215,
+      "rel_diff_pct": 0.5665309751530925,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "top1pct",
+      "metric": "recall",
+      "direct": 0.31060085314985963,
+      "cf_fsd": 0.30324372603140853,
+      "abs_diff": -0.007357127118451101,
+      "rel_diff_pct": -2.368675759850992,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "top1pct",
+      "metric": "f1",
+      "direct": 0.4733468469896615,
+      "cf_fsd": 0.46536763611337006,
+      "abs_diff": -0.007979210876291443,
+      "rel_diff_pct": -1.685700649964553,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "top1pct",
+      "metric": "capture",
+      "direct": 0.3638750416262676,
+      "cf_fsd": 0.3693790415068446,
+      "abs_diff": 0.005503999880576982,
+      "rel_diff_pct": 1.5126071455678691,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "top5pct",
+      "metric": "precision",
+      "direct": 0.29818680143573356,
+      "cf_fsd": 0.32840288766391157,
+      "abs_diff": 0.030216086228178007,
+      "rel_diff_pct": 10.133274203516448,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "top5pct",
+      "metric": "recall",
+      "direct": 0.49021756434381947,
+      "cf_fsd": 0.5013244372040444,
+      "abs_diff": 0.011106872860224937,
+      "rel_diff_pct": 2.265702754876202,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "top5pct",
+      "metric": "f1",
+      "direct": 0.37081582463020524,
+      "cf_fsd": 0.3968445726684823,
+      "abs_diff": 0.02602874803827704,
+      "rel_diff_pct": 7.019319648570585,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "top5pct",
+      "metric": "capture",
+      "direct": 0.5963627621208181,
+      "cf_fsd": 0.6043267374777971,
+      "abs_diff": 0.007963975356979014,
+      "rel_diff_pct": 1.3354246547281199,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_CA",
+      "metric": "auprc",
+      "direct": 0.443631604849861,
+      "cf_fsd": 0.4572541017577469,
+      "abs_diff": 0.013622496907885862,
+      "rel_diff_pct": 3.070677733272891,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_CA",
+      "metric": "auroc",
+      "direct": 0.8152850059890783,
+      "cf_fsd": 0.7827540067217431,
+      "abs_diff": -0.03253099926733516,
+      "rel_diff_pct": -3.9901382986762486,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_CA",
+      "metric": "brier",
+      "direct": 0.020095333214724485,
+      "cf_fsd": 0.020466296621366478,
+      "abs_diff": 0.00037096340664199284,
+      "rel_diff_pct": 1.8460176931536336,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_CA",
+      "metric": "capture_5pct",
+      "direct": 0.6019475325386481,
+      "cf_fsd": 0.622007628322779,
+      "abs_diff": 0.020060095784130927,
+      "rel_diff_pct": 3.332532272294507,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_FL",
+      "metric": "auprc",
+      "direct": 0.4969768853230501,
+      "cf_fsd": 0.5053883776048183,
+      "abs_diff": 0.00841149228176813,
+      "rel_diff_pct": 1.6925318923636465,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_FL",
+      "metric": "auroc",
+      "direct": 0.8238927972124414,
+      "cf_fsd": 0.7960776463033059,
+      "abs_diff": -0.027815150909135444,
+      "rel_diff_pct": -3.376064337890223,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_FL",
+      "metric": "brier",
+      "direct": 0.01944094318004547,
+      "cf_fsd": 0.020247834031879658,
+      "abs_diff": 0.0008068908518341876,
+      "rel_diff_pct": 4.150471735663498,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_FL",
+      "metric": "capture_5pct",
+      "direct": 0.5644493007822134,
+      "cf_fsd": 0.5377233958614602,
+      "abs_diff": -0.02672590492075322,
+      "rel_diff_pct": -4.734863677520103,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_IL",
+      "metric": "auprc",
+      "direct": 0.5517663441222256,
+      "cf_fsd": 0.569673667854385,
+      "abs_diff": 0.01790732373215942,
+      "rel_diff_pct": 3.245454153360366,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_IL",
+      "metric": "auroc",
+      "direct": 0.8432975872799806,
+      "cf_fsd": 0.8124692859012236,
+      "abs_diff": -0.030828301378757028,
+      "rel_diff_pct": -3.655684759895064,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_IL",
+      "metric": "brier",
+      "direct": 0.018216173164274586,
+      "cf_fsd": 0.01898336666063767,
+      "abs_diff": 0.0007671934963630854,
+      "rel_diff_pct": 4.211606298669246,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_IL",
+      "metric": "capture_5pct",
+      "direct": 0.6873523398030678,
+      "cf_fsd": 0.7035479913654459,
+      "abs_diff": 0.01619565156237812,
+      "rel_diff_pct": 2.3562372053637457,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_NY",
+      "metric": "auprc",
+      "direct": 0.4477004437839925,
+      "cf_fsd": 0.45571860325073726,
+      "abs_diff": 0.008018159466744779,
+      "rel_diff_pct": 1.79096527110288,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_NY",
+      "metric": "auroc",
+      "direct": 0.8190962238790261,
+      "cf_fsd": 0.77362158065825,
+      "abs_diff": -0.0454746432207761,
+      "rel_diff_pct": -5.551807210808524,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_NY",
+      "metric": "brier",
+      "direct": 0.020852648016161972,
+      "cf_fsd": 0.021084235726701612,
+      "abs_diff": 0.0002315877105396394,
+      "rel_diff_pct": 1.1105913760216253,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_NY",
+      "metric": "capture_5pct",
+      "direct": 0.5360613584407875,
+      "cf_fsd": 0.5327425487728153,
+      "abs_diff": -0.0033188096679721557,
+      "rel_diff_pct": -0.6191100357663154,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_TX",
+      "metric": "auprc",
+      "direct": 0.5384520723752405,
+      "cf_fsd": 0.549254257070939,
+      "abs_diff": 0.010802184695698491,
+      "rel_diff_pct": 2.0061552828736415,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "state_TX",
+      "metric": "auroc",
+      "direct": 0.8406497885953226,
+      "cf_fsd": 0.8104266501083179,
+      "abs_diff": -0.03022313848700464,
+      "rel_diff_pct": -3.5952115728840863,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_TX",
+      "metric": "brier",
+      "direct": 0.017138439742663925,
+      "cf_fsd": 0.018214636481937354,
+      "abs_diff": 0.0010761967392734287,
+      "rel_diff_pct": 6.279432407107493,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "state_TX",
+      "metric": "capture_5pct",
+      "direct": 0.6812524861885815,
+      "cf_fsd": 0.6967812309851105,
+      "abs_diff": 0.015528744796528993,
+      "rel_diff_pct": 2.2794404587655905,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "federation_auprc",
+      "metric": "mean",
+      "direct": 0.49570547009087396,
+      "cf_fsd": 0.5074578015077253,
+      "abs_diff": 0.011752331416851391,
+      "rel_diff_pct": 2.3708294795893465,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "federation_auprc",
+      "metric": "worst",
+      "direct": 0.443631604849861,
+      "cf_fsd": 0.45571860325073726,
+      "abs_diff": 0.012086998400876237,
+      "rel_diff_pct": 2.7245575537763727,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "federation_auprc",
+      "metric": "std",
+      "direct": 0.044694250396607065,
+      "cf_fsd": 0.04651751571841501,
+      "abs_diff": 0.0018232653218079459,
+      "rel_diff_pct": 4.079418058539265,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "federation_auprc",
+      "metric": "range",
+      "direct": 0.10813473927236456,
+      "cf_fsd": 0.11395506460364774,
+      "abs_diff": 0.005820325331283183,
+      "rel_diff_pct": 5.382475021855122,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "federation_capture_5pct",
+      "metric": "mean",
+      "direct": 0.6142126035506597,
+      "cf_fsd": 0.6185605590615222,
+      "abs_diff": 0.004347955510862533,
+      "rel_diff_pct": 0.7078909624660475,
+      "higher_is_better": true,
+      "cf_fsd_better": true
+    },
+    {
+      "group": "federation_capture_5pct",
+      "metric": "worst",
+      "direct": 0.5360613584407875,
+      "cf_fsd": 0.5327425487728153,
+      "abs_diff": -0.0033188096679721557,
+      "rel_diff_pct": -0.6191100357663154,
+      "higher_is_better": true,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "federation_capture_5pct",
+      "metric": "std",
+      "direct": 0.060956053456166594,
+      "cf_fsd": 0.07382763343955918,
+      "abs_diff": 0.01287157998339259,
+      "rel_diff_pct": 21.11616361884144,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "federation_capture_5pct",
+      "metric": "range",
+      "direct": 0.15129098136228025,
+      "cf_fsd": 0.17080544259263053,
+      "abs_diff": 0.019514461230350277,
+      "rel_diff_pct": 12.8986282292803,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "cost",
+      "metric": "federated_jobs",
+      "direct": 1.0,
+      "cf_fsd": 6.0,
+      "abs_diff": 5.0,
+      "rel_diff_pct": 500.0,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "cost",
+      "metric": "training_rows",
+      "direct": 2360.0,
+      "cf_fsd": 400000.0,
+      "abs_diff": 397640.0,
+      "rel_diff_pct": 16849.15254237288,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "cost",
+      "metric": "model_bytes",
+      "direct": 421785.0,
+      "cf_fsd": 1203650.0,
+      "abs_diff": 781865.0,
+      "rel_diff_pct": 185.37050867147954,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "cost",
+      "metric": "model_sha256",
+      "direct": "d2a8048d86a9d2e1c9770d4334cffc9290b007fc341d5604fb05cd69bed5e070",
+      "cf_fsd": "a8907fe5ab9d6cdd8486ef5288ce3783d0e427dc35307af4801ce9b7c11b0f1d",
+      "abs_diff": null,
+      "rel_diff_pct": null,
+      "higher_is_better": false,
+      "cf_fsd_better": null
+    },
+    {
+      "group": "cost",
+      "metric": "tree_count",
+      "direct": 160.0,
+      "cf_fsd": 160.0,
+      "abs_diff": 0.0,
+      "rel_diff_pct": 0.0,
+      "higher_is_better": false,
+      "cf_fsd_better": null
+    },
+    {
+      "group": "cost",
+      "metric": "pipeline_total_s",
+      "direct": 51.32,
+      "cf_fsd": 261.71,
+      "abs_diff": 210.39,
+      "rel_diff_pct": 409.95713172252533,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    },
+    {
+      "group": "cost",
+      "metric": "teachers_s",
+      "direct": null,
+      "cf_fsd": 172.18,
+      "abs_diff": null,
+      "rel_diff_pct": null,
+      "higher_is_better": false,
+      "cf_fsd_better": null
+    },
+    {
+      "group": "cost",
+      "metric": "student_s",
+      "direct": null,
+      "cf_fsd": 72.06,
+      "abs_diff": null,
+      "rel_diff_pct": null,
+      "higher_is_better": false,
+      "cf_fsd_better": null
+    },
+    {
+      "group": "cost",
+      "metric": "train_s",
+      "direct": 35.02,
+      "cf_fsd": null,
+      "abs_diff": null,
+      "rel_diff_pct": null,
+      "higher_is_better": false,
+      "cf_fsd_better": null
+    },
+    {
+      "group": "cost",
+      "metric": "pipeline_total_ratio_cf_over_direct",
+      "direct": 1.0,
+      "cf_fsd": 5.099571317225253,
+      "abs_diff": 4.099571317225253,
+      "rel_diff_pct": 409.95713172252533,
+      "higher_is_better": false,
+      "cf_fsd_better": false
+    }
+  ],
+  "paired_bootstrap_auprc_difference_cf_fsd_minus_direct": {
+    "overall": {
+      "mean": 0.010940729341178951,
+      "lo": 0.005604455808205545,
+      "hi": 0.01662647103594399,
+      "reps": 500,
+      "ci_excludes_zero": true
+    },
+    "CA": {
+      "mean": 0.013413313871948739,
+      "lo": 0.003118735458321713,
+      "hi": 0.02399113132002903,
+      "reps": 300,
+      "ci_excludes_zero": true
+    },
+    "FL": {
+      "mean": 0.007775128740824367,
+      "lo": -0.008568573060892794,
+      "hi": 0.023186210942238508,
+      "reps": 300,
+      "ci_excludes_zero": false
+    },
+    "IL": {
+      "mean": 0.018140229575206536,
+      "lo": 0.0019833133809617266,
+      "hi": 0.03606531294167357,
+      "reps": 300,
+      "ci_excludes_zero": true
+    },
+    "NY": {
+      "mean": 0.008250730010554872,
+      "lo": -0.005289631131044281,
+      "hi": 0.02433227868421163,
+      "reps": 300,
+      "ci_excludes_zero": false
+    },
+    "TX": {
+      "mean": 0.011074590158703001,
+      "lo": 0.00022991006542419118,
+      "hi": 0.02156310876027618,
+      "reps": 300,
+      "ci_excludes_zero": true
+    }
+  },
+  "cost": {
+    "federated_jobs_source": {
+      "cf_fsd": "derived from teachers.json plus run_manifest student_job",
+      "direct": "derived from direct_training.json/run_manifest job"
+    }
+  },
+  "bootstrap_seed": 20260819
+}

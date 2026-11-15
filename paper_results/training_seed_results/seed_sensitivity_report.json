@@ -1,0 +1,334 @@
+{
+  "static": {
+    "direct": {
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "colsample_bylevel": 1.0,
+      "colsample_bynode": 1.0,
+      "sampling_method": "uniform",
+      "tree_method": "hist",
+      "seed_changes_training": true,
+      "stochastic_mechanisms": [
+        "subsample",
+        "colsample_bytree"
+      ],
+      "non_xgboost_seeded_components": [],
+      "evidence": [
+        "fl/src/taxsyn_fl/pipeline.py",
+        "fl/phase_b2_direct_fedxgb/direct_b2.py"
+      ]
+    },
+    "cf_fsd_teacher": {
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "colsample_bylevel": 1.0,
+      "colsample_bynode": 1.0,
+      "sampling_method": "uniform",
+      "tree_method": "hist",
+      "seed_changes_training": true,
+      "stochastic_mechanisms": [
+        "subsample",
+        "colsample_bytree"
+      ],
+      "non_xgboost_seeded_components": [
+        "audit fold assignment (numpy default_rng in taxsyn_fl.folds.balanced_audit_folds, coupled to cfg.seed in B1; held fixed in B3.5)"
+      ],
+      "evidence": [
+        "fl/src/taxsyn_fl/pipeline.py",
+        "fl/src/taxsyn_fl/folds.py"
+      ]
+    },
+    "cf_fsd_student": {
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "colsample_bylevel": 1.0,
+      "colsample_bynode": 1.0,
+      "sampling_method": "uniform",
+      "tree_method": "hist",
+      "seed_changes_training": true,
+      "stochastic_mechanisms": [
+        "subsample",
+        "colsample_bytree"
+      ],
+      "non_xgboost_seeded_components": [
+        "audit fold assignment (numpy default_rng in taxsyn_fl.folds.balanced_audit_folds, coupled to cfg.seed in B1; held fixed in B3.5)"
+      ],
+      "evidence": [
+        "fl/src/taxsyn_fl/pipeline.py",
+        "fl/src/taxsyn_fl/folds.py"
+      ]
+    },
+    "local": {
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "colsample_bylevel": 1.0,
+      "colsample_bynode": 1.0,
+      "sampling_method": "uniform",
+      "tree_method": "hist",
+      "seed_changes_training": true,
+      "stochastic_mechanisms": [
+        "subsample",
+        "colsample_bytree"
+      ],
+      "non_xgboost_seeded_components": [],
+      "evidence": [
+        "fl/src/taxsyn_fl/pipeline.py",
+        "fl/phase_b3_local_centralized_xgb/local_central_b3.py"
+      ]
+    },
+    "centralized": {
+      "subsample": 0.9,
+      "colsample_bytree": 0.9,
+      "colsample_bylevel": 1.0,
+      "colsample_bynode": 1.0,
+      "sampling_method": "uniform",
+      "tree_method": "hist",
+      "seed_changes_training": true,
+      "stochastic_mechanisms": [
+        "subsample",
+        "colsample_bytree"
+      ],
+      "non_xgboost_seeded_components": [],
+      "evidence": [
+        "fl/src/taxsyn_fl/pipeline.py",
+        "fl/phase_b3_local_centralized_xgb/local_central_b3.py"
+      ]
+    }
+  },
+  "empirical": {
+    "actual": {
+      "models": {
+        "local_CA": {
+          "seed_a_sha256": "f981e0afd6f20b8ca680097c799d67395f858433180eff2b6bb5dfcb4918fdd3",
+          "seed_b_sha256": "a1efd928612be9688c1082cab59c49da826ed051ebdea5816d823ea9c61e4c25",
+          "hashes_differ": true,
+          "max_abs_prediction_difference": 0.7514375448226929,
+          "differing_trees": 160,
+          "number_of_differing_trees": 160
+        },
+        "local_FL": {
+          "seed_a_sha256": "396caa7b73dec52f612012498f8a7dc2e3c3dfe774c4751747f334dbd2ed6e78",
+          "seed_b_sha256": "546fc69f611103b18a0dce8287a89394be9e9a64b1d6d85d51dea08e85d009fb",
+          "hashes_differ": true,
+          "max_abs_prediction_difference": 0.5097598731517792,
+          "differing_trees": 160,
+          "number_of_differing_trees": 160
+        },
+        "local_IL": {
+          "seed_a_sha256": "9ee721788410ac95c621acb7f7641f13c3441f469869994df373644d163c9a32",
+          "seed_b_sha256": "de96f1aec0db0895da7ac094afc4e15172ef45605c040dd6492d34d91bc9dfd2",
+          "hashes_differ": true,
+          "max_abs_prediction_difference": 0.7812506556510925,
+          "differing_trees": 160,
+          "number_of_differing_trees": 160
+        },
+        "local_NY": {
+          "seed_a_sha256": "17a91e0d2eaa05c23e1a18926dcd988111db1d0121a034fc1eeb46a0c8a8714e",
+          "seed_b_sha256": "b68d92a43cd3dadb6219f1e33152bb2b9898e432125070438a13213b7e8792d9",
+          "hashes_differ": true,
+          "max_abs_prediction_difference": 0.7886123061180115,
+          "differing_trees": 160,
+          "number_of_differing_trees": 160
+        },
+        "local_TX": {
+          "seed_a_sha256": "997170e4856c92b9f6169a719a3d62772872e88b01470de83d9f7e2037824e5d",
+          "seed_b_sha256": "b35584035900ce5c8a5a60b4f7e81830799ba6593cd02413f53b9df538af2a9a",
+          "hashes_differ": true,
+          "max_abs_prediction_difference": 0.6484608799219131,
+          "differing_trees": 160,
+          "number_of_differing_trees": 160
+        },
+        "centralized": {
+          "seed_a_sha256": "cbad5b33c21e2c014b258678c3860f0ab2ca17ba5d4561469767be6d02fbdef6",
+          "seed_b_sha256": "49e7a6c1d4bc92f9f817308ad553d696eef4f73d691f0ec7e93ba4970dade5d7",
+          "hashes_differ": true,
+          "max_abs_prediction_difference": 0.9125754274427891,
+          "differing_trees": 160,
+          "number_of_differing_trees": 160
+        }
+      },
+      "any_model_hash_differs": true,
+      "maximum_prediction_difference": 0.9125754274427891
+    },
+    "control": {
+      "models": {
+        "local_CA": {
+          "seed_a_sha256": "0750025c4261dec3efe5f484dd138ad3cc403fa137a99bab60cc905abcc7b309",
+          "seed_b_sha256": "0750025c4261dec3efe5f484dd138ad3cc403fa137a99bab60cc905abcc7b309",
+          "hashes_differ": false,
+          "max_abs_prediction_difference": 0.0,
+          "differing_trees": 0,
+          "number_of_differing_trees": 0
+        },
+        "local_FL": {
+          "seed_a_sha256": "180ab0140d80270168db9a10c5cc93d435e62eeef13281185f211ba8971f29f9",
+          "seed_b_sha256": "180ab0140d80270168db9a10c5cc93d435e62eeef13281185f211ba8971f29f9",
+          "hashes_differ": false,
+          "max_abs_prediction_difference": 0.0,
+          "differing_trees": 0,
+          "number_of_differing_trees": 0
+        },
+        "local_IL": {
+          "seed_a_sha256": "334c25e8b707783a8250b9b7193c8087bfc2c956b7b30ac0a8a4bd30d59e3a47",
+          "seed_b_sha256": "334c25e8b707783a8250b9b7193c8087bfc2c956b7b30ac0a8a4bd30d59e3a47",
+          "hashes_differ": false,
+          "max_abs_prediction_difference": 0.0,
+          "differing_trees": 0,
+          "number_of_differing_trees": 0
+        },
+        "local_NY": {
+          "seed_a_sha256": "79dc2d62942c3fc1827cfddbcc87ff32e0a4c6c175dee41439c5aabf3c28ea7a",
+          "seed_b_sha256": "79dc2d62942c3fc1827cfddbcc87ff32e0a4c6c175dee41439c5aabf3c28ea7a",
+          "hashes_differ": false,
+          "max_abs_prediction_difference": 0.0,
+          "differing_trees": 0,
+          "number_of_differing_trees": 0
+        },
+        "local_TX": {
+          "seed_a_sha256": "f8cea4cb5f82faa302e174679a898d0367d8ef9e35d344a88a14ac8332980e1e",
+          "seed_b_sha256": "f8cea4cb5f82faa302e174679a898d0367d8ef9e35d344a88a14ac8332980e1e",
+          "hashes_differ": false,
+          "max_abs_prediction_difference": 0.0,
+          "differing_trees": 0,
+          "number_of_differing_trees": 0
+        },
+        "centralized": {
+          "seed_a_sha256": "0c123d90dac7df076cb18f0ef8884cb9c96627a775ba91dd14c75c41e88c8c0f",
+          "seed_b_sha256": "0c123d90dac7df076cb18f0ef8884cb9c96627a775ba91dd14c75c41e88c8c0f",
+          "hashes_differ": false,
+          "max_abs_prediction_difference": 0.0,
+          "differing_trees": 0,
+          "number_of_differing_trees": 0
+        }
+      },
+      "any_model_hash_differs": false,
+      "maximum_prediction_difference": 0.0
+    }
+  },
+  "folds": {
+    "seed_a": 20260819,
+    "seed_b": 20260820,
+    "audited_rows": 2360,
+    "fraction_rows_with_different_fold": 0.8067796610169492,
+    "positives_spread_across_folds": {
+      "20260819": {
+        "passed": true,
+        "clients": {
+          "CA": {
+            "positive_fold_counts": [
+              4,
+              3,
+              3,
+              3,
+              3
+            ],
+            "spread_evenly": true
+          },
+          "FL": {
+            "positive_fold_counts": [
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "spread_evenly": true
+          },
+          "IL": {
+            "positive_fold_counts": [
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "spread_evenly": true
+          },
+          "NY": {
+            "positive_fold_counts": [
+              3,
+              2,
+              2,
+              2,
+              2
+            ],
+            "spread_evenly": true
+          },
+          "TX": {
+            "positive_fold_counts": [
+              3,
+              3,
+              2,
+              2,
+              2
+            ],
+            "spread_evenly": true
+          }
+        }
+      },
+      "20260820": {
+        "passed": true,
+        "clients": {
+          "CA": {
+            "positive_fold_counts": [
+              4,
+              3,
+              3,
+              3,
+              3
+            ],
+            "spread_evenly": true
+          },
+          "FL": {
+            "positive_fold_counts": [
+              2,
+              1,
+              1,
+              1,
+              1
+            ],
+            "spread_evenly": true
+          },
+          "IL": {
+            "positive_fold_counts": [
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "spread_evenly": true
+          },
+          "NY": {
+            "positive_fold_counts": [
+              3,
+              2,
+              2,
+              2,
+              2
+            ],
+            "spread_evenly": true
+          },
+          "TX": {
+            "positive_fold_counts": [
+              3,
+              3,
+              2,
+              2,
+              2
+            ],
+            "spread_evenly": true
+          }
+        }
+      }
+    },
+    "each_client_positives_spread_seed_a": true,
+    "each_client_positives_spread_seed_b": true
+  },
+  "conclusion": {
+    "seed_changes_training_actual": true,
+    "seed_changes_training_control": false,
+    "fold_assignment_depends_on_seed": true,
+    "explanation": "The booleans are computed from model hashes/predictions and fold assignments. Actual sampling changed training=True; full-sampling control changed training=False; audit folds changed=True."
+  }
+}

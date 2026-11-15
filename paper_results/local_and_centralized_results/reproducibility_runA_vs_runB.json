@@ -1,0 +1,220 @@
+{
+  "run_a": "D:\\taxfraudflpaper_claude\\phase_b3_outputs\\runA\\run",
+  "run_b": "D:\\taxfraudflpaper_claude\\phase_b3_outputs\\runB\\run",
+  "artifacts": [
+    {
+      "path": "centralized_test_predictions.parquet",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": null,
+      "normalized_sha256_b": null
+    },
+    {
+      "path": "data_contract.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "2bcf10eef8dd8b4efea3548f2795ae15781788fae2c71b8395e86ddc23233931",
+      "normalized_sha256_b": "2bcf10eef8dd8b4efea3548f2795ae15781788fae2c71b8395e86ddc23233931"
+    },
+    {
+      "path": "local_scores_test.parquet",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": null,
+      "normalized_sha256_b": null
+    },
+    {
+      "path": "metrics.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "83acfed7a3ada893e15bcd1e1a7cb83cf1d2686ca93304ea94a42133d7cc6d74",
+      "normalized_sha256_b": "83acfed7a3ada893e15bcd1e1a7cb83cf1d2686ca93304ea94a42133d7cc6d74"
+    },
+    {
+      "path": "models/centralized.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "50991f39c9553d7327dd585b58d192c9fbb49b61db850922ce0977c686951c24",
+      "normalized_sha256_b": "50991f39c9553d7327dd585b58d192c9fbb49b61db850922ce0977c686951c24"
+    },
+    {
+      "path": "models/local_CA.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "003c34b9943fffc62d0c0589a239a7734392e714979b385a78238827001c4961",
+      "normalized_sha256_b": "003c34b9943fffc62d0c0589a239a7734392e714979b385a78238827001c4961"
+    },
+    {
+      "path": "models/local_FL.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "000d6f20737c549eb43666e4a1ba64c37936ca7b2a7a6bfe05b5ddc303174969",
+      "normalized_sha256_b": "000d6f20737c549eb43666e4a1ba64c37936ca7b2a7a6bfe05b5ddc303174969"
+    },
+    {
+      "path": "models/local_IL.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "04714d226e6a0b173740263014ea1f6f34ffdec80c7136f123b1565e88b45e0b",
+      "normalized_sha256_b": "04714d226e6a0b173740263014ea1f6f34ffdec80c7136f123b1565e88b45e0b"
+    },
+    {
+      "path": "models/local_NY.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "a4cc9a2faa1cb9411b8e2deec6be1199cb7cdb3e17b1d26d6144a3b79d1af072",
+      "normalized_sha256_b": "a4cc9a2faa1cb9411b8e2deec6be1199cb7cdb3e17b1d26d6144a3b79d1af072"
+    },
+    {
+      "path": "models/local_TX.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "2690b6035f749ab17edb6c7e9978c3efacd0d46ccab463f32b063b2f85840867",
+      "normalized_sha256_b": "2690b6035f749ab17edb6c7e9978c3efacd0d46ccab463f32b063b2f85840867"
+    },
+    {
+      "path": "run_config.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "001222707ab3093db5942014f0a7ea4cadd6d2cd3c0eb359fe3ceac13b184a86",
+      "normalized_sha256_b": "001222707ab3093db5942014f0a7ea4cadd6d2cd3c0eb359fe3ceac13b184a86"
+    },
+    {
+      "path": "training_rows.parquet",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": true,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": null,
+      "normalized_sha256_b": null
+    },
+    {
+      "path": "training_summary.json",
+      "present_a": true,
+      "present_b": true,
+      "sha256_equal": false,
+      "sha256_equal_ignoring_volatile": true,
+      "normalized_sha256_a": "361a3dec393a86c91f9da814d4618a31da37cfc8c26e9cdd4c74063ce23f863d",
+      "normalized_sha256_b": "361a3dec393a86c91f9da814d4618a31da37cfc8c26e9cdd4c74063ce23f863d"
+    }
+  ],
+  "models": {
+    "models/centralized.json": {
+      "sha256_equal": true,
+      "differing_leaf_count": 0,
+      "differing_scalar_leaves": [],
+      "float_leaves_only_within_relative_1e_6": true,
+      "max_relative_float_leaf_difference": 0.0
+    },
+    "models/local_CA.json": {
+      "sha256_equal": true,
+      "differing_leaf_count": 0,
+      "differing_scalar_leaves": [],
+      "float_leaves_only_within_relative_1e_6": true,
+      "max_relative_float_leaf_difference": 0.0
+    },
+    "models/local_FL.json": {
+      "sha256_equal": true,
+      "differing_leaf_count": 0,
+      "differing_scalar_leaves": [],
+      "float_leaves_only_within_relative_1e_6": true,
+      "max_relative_float_leaf_difference": 0.0
+    },
+    "models/local_IL.json": {
+      "sha256_equal": true,
+      "differing_leaf_count": 0,
+      "differing_scalar_leaves": [],
+      "float_leaves_only_within_relative_1e_6": true,
+      "max_relative_float_leaf_difference": 0.0
+    },
+    "models/local_NY.json": {
+      "sha256_equal": true,
+      "differing_leaf_count": 0,
+      "differing_scalar_leaves": [],
+      "float_leaves_only_within_relative_1e_6": true,
+      "max_relative_float_leaf_difference": 0.0
+    },
+    "models/local_TX.json": {
+      "sha256_equal": true,
+      "differing_leaf_count": 0,
+      "differing_scalar_leaves": [],
+      "float_leaves_only_within_relative_1e_6": true,
+      "max_relative_float_leaf_difference": 0.0
+    }
+  },
+  "max_abs_difference_by_score_column": {
+    "local_scores_test.parquet:score_CA": 0.0,
+    "local_scores_test.parquet:score_FL": 0.0,
+    "local_scores_test.parquet:score_IL": 0.0,
+    "local_scores_test.parquet:score_NY": 0.0,
+    "local_scores_test.parquet:score_TX": 0.0,
+    "centralized_test_predictions.parquet:score": 0.0
+  },
+  "max_abs_diff_per_score_column": {
+    "local_scores_test.parquet:score_CA": 0.0,
+    "local_scores_test.parquet:score_FL": 0.0,
+    "local_scores_test.parquet:score_IL": 0.0,
+    "local_scores_test.parquet:score_NY": 0.0,
+    "local_scores_test.parquet:score_TX": 0.0,
+    "centralized_test_predictions.parquet:score": 0.0
+  },
+  "metrics": {
+    "max_abs_numeric_leaf_difference": 0.0,
+    "missing_leaf_paths": [],
+    "unequal_non_numeric_leaf_paths": []
+  },
+  "metrics_max_abs_diff": 0.0,
+  "manifest": {
+    "config_sha256_equal": true,
+    "data_contract_equal": true,
+    "environment_equal": true,
+    "environment_a": {
+      "python": "3.13.15",
+      "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "xgboost": "3.1.2",
+      "xgboost_USE_FEDERATED": true,
+      "xgboost_USE_OPENMP": true
+    },
+    "environment_b": {
+      "python": "3.13.15",
+      "platform": "Linux-6.18.48+-x86_64-with-glibc2.39",
+      "numpy": "2.1.3",
+      "pandas": "2.3.3",
+      "xgboost": "3.1.2",
+      "xgboost_USE_FEDERATED": true,
+      "xgboost_USE_OPENMP": true
+    }
+  },
+  "ignored_volatile_artifacts": [
+    "training_summary.json"
+  ],
+  "verdict": "EXACT_MATCH",
+  "explanation": [
+    "All manifest artifacts match after volatile provenance is removed; all scores are exact.",
+    "Volatile-only JSON differences ignored: training_summary.json"
+  ]
+}
